@@ -3,5 +3,7 @@ active-profile.json
 __pycache__/
 *.pyc
 *.log
-bench-results/
-data/*.dmp
+KLBF-Lab-win64/
+KLBF-Lab-win64.zip
+_klbf-extract/
+GTA6.Xbox.*/
