@@ -17,20 +17,25 @@ em uma máquina CPU-bound: **RX 7600 8 GB + Xeon E5-2667 v3 (8c/16t) + 24 GB RAM
 `VICTORY_ASK_EARLY=1` foi o maior ganho isolado: +17% em FPS exibidos e −43% em
 freezes contra o baseline da mesma cena.
 
-## O que NÃO fazer nesta máquina
+## Notas sobre hardware
 
-| Flag | Motivo |
+As medições abaixo foram feitas em **RX 7600 8 GB + Xeon E5-2667 v3 + 24 GB RAM**.
+Outros hardwares podem responder diferente — use o `index.html` para testar cada flag
+isoladamente no seu PC antes de adotar.
+
+| Flag | Observação |
 |---|---|
-| `VICTORY_THIN=1` | Causa `0x80070057` (`host command list did not close`) após ~7 min |
-| `VICTORY_STALE_TEXTURES=overlap` | Texturas erradas, FPS pior, mesmo crash |
-| `VICTORY_KEEP_VIEWS=0` | Não resolve; expõe o mesmo `0x80070057` |
-| `KLBF_TEXTURE_MAX_DIM=2048` | Glitches visuais |
-| `KLBF_TEXTURE_PRESSURE_CAP` | Sem ganho mensurável |
-| `KLBF_DSTORAGE_CACHE_MB=0` | Remove ganho medido de ~7% no pior decil |
-| `KLBF_GPU_DETILE=1`, `KLBF_PAGE_PROTECT=1`, `KLBF_WIDE_FIRST=1`, `VICTORY_CARD_LISTS=1` | Sem ganho consistente na cena de ~2.500 draws |
+| `VICTORY_THIN` | Nesta máquina causou command lists inválidas (~7 min). Em outros sistemas pode funcionar. |
+| `VICTORY_STALE_TEXTURES=overlap` | Piorou a imagem aqui; o efeito depende do driver/GPU. |
+| `KLBF_TEXTURE_MAX_DIM` | Reduz VRAM, mas corta detalhe e gerou glitches aqui. |
+| `KLBF_REBAR_DIRECT` | Requer ReBAR/SAM; útil em placas de 16 GB segundo o upstream, não testado em 8 GB. |
 
-`KLBF_REBAR_DIRECT=1` é recomendado upstream para placas 16 GB, mas **não para 8 GB**
-(esgota a memória da placa).
+## Launcher HTML (`launcher.html`)
+
+Interface completa servida por `server.py` em `http://127.0.0.1:8765`:
+perfis, flags, execução/benchmark, log ao vivo, gráfico de FPS e cartões salvos.
+Abra `Iniciar Launcher.cmd` para iniciar. O backend escuta só em localhost e
+reconhece `KLBF_DIR` para apontar para outra instalação do KLBF Lab.
 
 ## Config recomendada (launch options)
 
