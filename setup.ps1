@@ -9,11 +9,19 @@ function Err($m)  { Write-Host "[setup] $m" -ForegroundColor Red }
 
 $klbf = Join-Path $here 'KLBF-Lab-win64'
 $play = Join-Path $klbf 'play.ps1'
+$menu = Join-Path $klbf 'launcher-menu.ps1'
+$want = 'v26.11.17'
+$have = if (Test-Path -LiteralPath (Join-Path $klbf 'VERSION')) { (Get-Content -LiteralPath (Join-Path $klbf 'VERSION') -Raw).Trim() } else { '' }
+$fontOk = (Test-Path -LiteralPath $menu) -and (Select-String -LiteralPath $menu -Pattern 'function New-KlbfFont' -Quiet)
 
-if (Test-Path -LiteralPath $play) {
-    Ok "KLBF Lab ja presente em $klbf"
+if ($fontOk -and $have -eq $want) {
+    Ok "KLBF Lab $have ja presente em $klbf"
 } else {
-    Info 'Baixando KLBF Lab v26.11.17 (runtime, sem jogo)...'
+    if (Test-Path -LiteralPath $klbf) {
+        Info "Instalacao anterior ($have) desatualizada ou incompleta. Atualizando..."
+        Remove-Item -LiteralPath $klbf -Recurse -Force
+    }
+    Info "Baixando KLBF Lab $want (runtime, sem jogo)..."
     $url = 'https://github.com/PastiiJay/klbf-lab/releases/download/v26.11.17/KLBF-Lab-win64.zip'
     $zip = Join-Path $here 'KLBF-Lab-win64.zip'
     try {
