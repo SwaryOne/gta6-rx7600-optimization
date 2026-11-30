@@ -30,12 +30,20 @@ isoladamente no seu PC antes de adotar.
 | `KLBF_TEXTURE_MAX_DIM` | Reduz VRAM, mas corta detalhe e gerou glitches aqui. |
 | `KLBF_REBAR_DIRECT` | Requer ReBAR/SAM; útil em placas de 16 GB segundo o upstream, não testado em 8 GB. |
 
-## Launcher HTML (`launcher.html`)
+## Começando (um clique)
 
-Interface completa servida por `server.py` em `http://127.0.0.1:8765`:
-perfis, flags, execução/benchmark, log ao vivo, gráfico de FPS e cartões salvos.
-Abra `Iniciar Launcher.cmd` para iniciar. O backend escuta só em localhost e
-reconhece `KLBF_DIR` para apontar para outra instalação do KLBF Lab.
+1. Baixe/clone este repo.
+2. Rode `Iniciar Launcher.cmd`.
+   - Na primeira vez, `setup.ps1` baixa automaticamente o runtime KLBF Lab
+     (v26.11.17, ~8 MB) para `KLBF-Lab-win64/`.
+   - Agility SDK, AMD FSR, NVIDIA DLSS e Intel XeSS são baixados e verificados
+     pelo próprio KLBF Lab na primeira execução, a partir dos sites dos fabricantes.
+   - **A build do jogo não vem neste repo.** Coloque-a em `Downloads` ou defina
+     `GTA6_DIR` apontando para a pasta que contém `game_scarlett_master.exe`.
+3. O navegador abre em `http://127.0.0.1:8765`. Escolha um perfil e clique em **Jogar**.
+
+Para usar outra instalação do KLBF Lab, defina `KLBF_DIR` antes de rodar o `.cmd`.
+
 
 ## Config recomendada (launch options)
 

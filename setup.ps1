@@ -1,0 +1,71 @@
+# Setup de um clique: baixa o runtime KLBF Lab (sem o jogo) e deixa o launcher pronto.
+$ErrorActionPreference = 'Stop'
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location $here
+
+function Info($m) { Write-Host "[setup] $m" -ForegroundColor Cyan }
+function Ok($m)   { Write-Host "[setup] $m" -ForegroundColor Green }
+function Err($m)  { Write-Host "[setup] $m" -ForegroundColor Red }
+
+$klbf = Join-Path $here 'KLBF-Lab-win64'
+$play = Join-Path $klbf 'play.ps1'
+
+if (Test-Path -LiteralPath $play) {
+    Ok "KLBF Lab ja presente em $klbf"
+} else {
+    Info 'Baixando KLBF Lab v26.11.17 (runtime, sem jogo)...'
+    $url = 'https://github.com/PastiiJay/klbf-lab/releases/download/v26.11.17/KLBF-Lab-win64.zip'
+    $zip = Join-Path $here 'KLBF-Lab-win64.zip'
+    try {
+        Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+    } catch {
+        Err "Falha no download: $($_.Exception.Message)"; exit 1
+    }
+    Info 'Extraindo...'
+    $tmp = Join-Path $here '_klbf-extract'
+    New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+    try {
+        Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
+        Remove-Item -LiteralPath $zip -Force
+    } catch {
+        Err "Falha ao extrair: $($_.Exception.Message)"; exit 1
+    }
+    # Alguns releases trazem uma pasta interna, outros soltam os arquivos na raiz.
+    $inner = Get-ChildItem -LiteralPath $tmp -Directory | Where-Object {
+        Test-Path -LiteralPath (Join-Path $_.FullName 'play.ps1')
+    } | Select-Object -First 1
+    $src = if ($inner) { $inner.FullName } elseif (Test-Path -LiteralPath (Join-Path $tmp 'play.ps1')) { $tmp } else { $null }
+    if (-not $src) { Err 'Nao encontrei play.ps1 no zip.'; exit 1 }
+    New-Item -ItemType Directory -Force -Path $klbf | Out-Null
+    Copy-Item -Path (Join-Path $src '*') -Destination $klbf -Recurse -Force
+    Remove-Item -LiteralPath $tmp -Recurse -Force
+    if (-not (Test-Path -LiteralPath $play)) {
+        Err 'Nao encontrei play.ps1 depois de extrair.'; exit 1
+    }
+    Ok 'KLBF Lab instalado.'
+}
+
+# Componentes oficiais (Agility, FSR, DLSS, XeSS) sao baixados e verificados pelo proprio play.ps1.
+Info 'Componentes (Agility/FSR/DLSS/XeSS) serao baixados pelo KLBF Lab no primeiro start.'
+
+# Procurar a build do jogo em locais comuns e escrever game-folder.txt
+$game = $env:GTA6_DIR
+if (-not $game) {
+    $candidates = @(
+        (Join-Path $env:USERPROFILE 'Downloads\GTA6.Xbox.v1.0.2.1-CYBERLEEK'),
+        (Join-Path $env:USERPROFILE 'Downloads\GTA 6\GTA6.Xbox.v1.0.2.1-CYBERLEEK'),
+        (Join-Path $here 'GTA6.Xbox.v1.0.2.1-CYBERLEEK')
+    )
+    foreach ($c in $candidates) {
+        if (Test-Path -LiteralPath (Join-Path $c 'game_scarlett_master.exe')) { $game = $c; break }
+    }
+}
+if ($game) {
+    Set-Content -LiteralPath (Join-Path $klbf 'game-folder.txt') -Value $game -Encoding utf8
+    Ok "Pasta do jogo detectada: $game"
+} else {
+    Info 'Nao encontrei a build do jogo. Ela NAO vem neste repo.'
+    Info 'Coloque a pasta do jogo em Downloads ou defina GTA6_DIR antes de rodar o setup.'
+}
+
+Ok 'Pronto. Rode Iniciar Launcher.cmd'
