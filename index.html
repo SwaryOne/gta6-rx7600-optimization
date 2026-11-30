@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KLBF Lab · Gerador de Launch Options — RX 7600 8GB</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2128; --line:#30363d;
+    --fg:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950;
+    --red:#f85149; --yellow:#d29922; --purple:#bc8cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:24px;margin:0 0 4px;letter-spacing:-.4px}
+  h2{font-size:17px;margin:32px 0 12px;letter-spacing:-.2px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin:12px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .profile{cursor:pointer;transition:.15s;border:2px solid var(--line)}
+  .profile:hover{border-color:var(--accent)}
+  .profile.on{border-color:var(--green);background:var(--panel2)}
+  .profile .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;
+                 background:#238636;color:#fff;margin-bottom:8px}
+  .profile.alt .tag{background:#6e40c9}
+  .profile.warn .tag{background:#9e6a03}
+  .profile h3{margin:0 0 6px;font-size:15px}
+  .profile p{margin:0;color:var(--muted);font-size:12px}
+  .meter{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--muted)}
+  .meter b{color:var(--fg);font-size:15px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .best{color:var(--green);font-weight:700}
+  .flag{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+  .flag:last-child{border-bottom:0}
+  .flag input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+  .flag .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent);font-size:12px}
+  .flag .d{color:var(--muted);font-size:12px;margin-top:2px}
+  .risk{font-size:10px;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:middle}
+  .risk.safe{background:#1b3a2b;color:var(--green)}
+  .risk.exp{background:#3a2e12;color:var(--yellow)}
+  .risk.bad{background:#3d1c1c;color:var(--red)}
+  pre{background:#010409;border:1px solid var(--line);border-radius:8px;padding:14px;
+      white-space:pre-wrap;word-break:break-word;font-size:12px;color:#a5d6ff;margin:0}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  button{background:var(--accent);color:#051018;border:0;border-radius:6px;padding:9px 16px;
+         font-weight:700;cursor:pointer;font-size:13px}
+  button:hover{filter:brightness(1.1)}
+  button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+  .note{color:var(--muted);font-size:12px;margin-top:10px}
+  .warnbox{border-left:3px solid var(--red);padding-left:14px;color:var(--muted);font-size:13px}
+  .warnbox b{color:var(--red)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#010409;
+       padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>KLBF Lab · Gerador de Launch Options</h1>
+  <p class="sub">Perfis medidos para GTA VI (build Xbox) em <b>RX 7600 8 GB</b> + Xeon E5-2667 v3 + 24 GB RAM.
+  Escolha um perfil, ajuste se quiser, copie a linha e cole em <code>Settings → Experimental → Launch options</code>.</p>
+
+  <h2>1. Escolha um perfil</h2>
+  <div class="grid" id="profiles"></div>
+
+  <h2>2. Ajuste as flags</h2>
+  <div class="card" id="flags"></div>
+
+  <h2>3. Copie para o launcher</h2>
+  <div class="card">
+    <pre id="out"></pre>
+    <div class="row">
+      <button id="copy">Copiar launch options</button>
+      <button class="ghost" id="reset">Restaurar perfil</button>
+      <span class="note" id="status"></span>
+    </div>
+    <p class="note">No KLBF Lab: aba <b>Experimental</b> → campo <b>Add launch options</b> → cole → <b>Play</b>.
+    Reinicie o launcher para garantir que as opções foram lidas.</p>
+  </div>
+
+  <h2>Resultados medidos</h2>
+  <div class="card" style="overflow-x:auto">
+    <table id="results">
+      <thead><tr><th>Variável testada</th><th class="num">FPS base</th><th class="num">Exibidos (FG 2x)</th><th class="num">Freezes</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note">Benchmarks BM-v1 de 5 min, mesmo save, mesma cena (~2.500 draws). "Exibidos" já inclui frame generation x2.</p>
+  </div>
+
+  <h2>O que evitar nesta máquina</h2>
+  <div class="card warnbox">
+    <p><b>VICTORY_THIN=1</b> — crash <code>0x80070057</code> após ~7 min (command list inválida).</p>
+    <p><b>VICTORY_STALE_TEXTURES=overlap</b> — texturas erradas, FPS pior, mesmo crash.</p>
+    <p><b>KLBF_TEXTURE_MAX_DIM=2048</b> — glitches visuais.</p>
+    <p><b>KLBF_TEXTURE_PRESSURE_CAP=1</b> — sem ganho mensurável.</p>
+    <p><b>KLBF_REBAR_DIRECT=1</b> — indicado upstream apenas para placas 16 GB; esgota VRAM de 8 GB.</p>
+  </div>
+
+  <p class="note" style="margin-top:28px">
+    Repositório: <code>github.com/SwaryOne/gta6-rx7600-optimization</code> ·
+    dados brutos e metodologia em <code>data/</code>. Nenhum arquivo do jogo está incluído.
+  </p>
+</div>
+
+<script>
+const BASE = [
+  'KLBF_SHRINK_KEPT=0','KLBF_SNAPSHOT_POOL_MB=256','VICTORY_STAGING_REST_MS=250',
+  'KLBF_BUFFER_POOL=1','KLBF_DSTORAGE_CACHE_MB=0','VICTORY_DSTORAGE_STAGING_MB=128',
+  'VICTORY_MEMORY_MAP=0','KLBF_PRIORITY=1','VICTORY_AFFINITY=free',
+  'VICTORY_DSTORAGE_WORKERS=physical','KLBF_WC_HOST_SKIP=1','KLBF_LAZY_COMPARE_MB=64',
+  'KLBF_LAZY_NARROW=1','VICTORY_CLEAN_STAMP=1','KLBF_REFRESH_COALESCE=1',
+  'VICTORY_AHEAD_SEARCH=1','KLBF_APU_ASYNC=1','KLBF_LOD_SCALE=0.3',
+  'KLBF_SMALL_CULL=3','KLBF_VEHICLE_LOD_BIAS=1'
+];
+
+const FLAGS = [
+  ['KLBF_TEXTURE_SHARE','40','safe','Mais texturas ficam na VRAM em vez de shared. Maior ganho isolado de estabilidade.'],
+  ['KLBF_FAST_RECORD','1','safe','Menos retenção nas threads de gravação; recuperou ~26% do FPS perdido.'],
+  ['VICTORY_ASK_EARLY','1','exp','Checa writes em fatias durante a gravação; maior ganho na bateria 2.'],
+  ['KLBF_RECLAIM_EARLY','1','exp','Reclama memória antes do teto de shared; cortou freezes pela metade.'],
+  ['KLBF_TEXTURE_HASH_EVERY','16','exp','Menos hash de textura por frame; risco de atualização tardia em telas/vídeos.'],
+  ['VICTORY_THIN','1','bad','NÃO USE: gravação em worker threads gera command lists inválidas.'],
+  ['VICTORY_STALE_TEXTURES','overlap','bad','NÃO USE: texturas erradas e crash.'],
+  ['KLBF_TEXTURE_MAX_DIM','2048','bad','NÃO USE: corta níveis de detalhe e gera glitches.']
+];
+
+const PROFILES = [
+  {id:'estavel',tag:'RECOMENDADO',cls:'',name:'Estável (validado)',
+   desc:'12 min de jogo normal sem crash. Base do dia a dia.',
+   on:['KLBF_TEXTURE_SHARE','KLBF_FAST_RECORD'],off:[],base:9.99,shown:17.19,fr:174},
+  {id:'max',tag:'MAIS FPS',cls:'alt',name:'Máximo medido',
+   desc:'Soma ASK_EARLY + RECLAIM_EARLY + HASH_EVERY=16. Confirmar em jogo longo.',
+   on:['KLBF_TEXTURE_SHARE','KLBF_FAST_RECORD','VICTORY_ASK_EARLY','KLBF_RECLAIM_EARLY','KLBF_TEXTURE_HASH_EVERY'],
+   off:[],base:11.58,shown:19.45,fr:43},
+  {id:'original',tag:'BASELINE',cls:'warn',name:'Config original',
+   desc:'A que veio no launcher. Serviu de referência; crashava em ~7 min.',
+   on:['VICTORY_THIN'],off:['KLBF_TEXTURE_SHARE','KLBF_FAST_RECORD'],base:9.90,shown:14.95,fr:76}
+];
+
+const RESULTS = [
+  ['Baseline',9.90,14.95,76],
+  ['TEXTURE_SHARE=40',10.22,16.25,56],
+  ['THIN off + FAST_RECORD + SHARE',9.99,17.19,174],
+  ['ASK_EARLY',11.58,19.45,43],
+  ['TEXTURE_HASH_EVERY=16',11.28,18.61,63],
+  ['RECLAIM_EARLY',11.12,18.18,67],
+  ['CARD_LISTS',10.29,16.94,129],
+  ['GPU_DETILE',10.04,16.30,121],
+  ['PAGE_PROTECT',9.77,15.72,128]
+];
+
+let active = 'estavel';
+let chosen = {};
+
+function defaults(p){
+  const c = {};
+  BASE.forEach(x => c[x.split('=')[0]] = x.split('=').slice(1).join('='));
+  FLAGS.forEach(([k,v]) => { if(k==='VICTORY_THIN') delete c[k]; else c[k] = ''; });
+  p.on.forEach(k => c[k] = FLAGS.find(f=>f[0]===k)[1]);
+  p.off.forEach(k => delete c[k]);
+  return c;
+}
+
+function renderProfiles(){
+  document.getElementById('profiles').innerHTML = PROFILES.map(p => `
+    <div class="card profile ${p.cls} ${p.id===active?'on':''}" data-id="${p.id}">
+      <span class="tag">${p.tag}</span>
+      <h3>${p.name}</h3><p>${p.desc}</p>
+      <div class="meter"><span>FPS <b>${p.shown.toFixed(1)}</b></span>
+      <span>base <b>${p.base.toFixed(1)}</b></span><span>freezes <b>${p.fr}</b></span></div>
+    </div>`).join('');
+  document.querySelectorAll('.profile').forEach(el =>
+    el.onclick = () => { active = el.dataset.id; chosen = defaults(PROFILES.find(p=>p.id===active)); renderAll(); });
+}
+
+function renderFlags(){
+  document.getElementById('flags').innerHTML = FLAGS.map(([k,v,r,d]) => `
+    <label class="flag">
+      <input type="checkbox" data-k="${k}" ${chosen[k] ? 'checked':''}>
+      <div><div><span class="k">${k}=${v}</span><span class="risk ${r}">${r==='bad'?'evitar':r==='safe'?'seguro':'experimental'}</span></div>
+      <div class="d">${d}</div></div>
+    </label>`).join('');
+  document.querySelectorAll('#flags input').forEach(el =>
+    el.onchange = () => { if(el.checked) chosen[el.dataset.k] = FLAGS.find(f=>f[0]===el.dataset.k)[1];
+                          else delete chosen[el.dataset.k]; renderOut(); });
+}
+
+function renderOut(){
+  const keys = Object.keys(chosen).filter(k => chosen[k] !== '' && chosen[k] != null);
+  document.getElementById('out').textContent = keys.map(k => `${k}=${chosen[k]}`).join(' ');
+}
+
+function renderResults(){
+  const best = Math.max(...RESULTS.map(r=>r[2]));
+  document.querySelector('#results tbody').innerHTML = RESULTS.map(r => `
+    <tr><td>${r[0]}</td><td class="num">${r[1].toFixed(2)}</td>
+    <td class="num ${r[2]===best?'best':''}">${r[2].toFixed(2)}</td>
+    <td class="num">${r[3]}</td></tr>`).join('');
+}
+
+function renderAll(){ renderProfiles(); renderFlags(); renderOut(); }
+
+document.getElementById('copy').onclick = async () => {
+  const text = document.getElementById('out').textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t=document.createElement('textarea'); t.value=text; document.body.appendChild(t);
+          t.select(); document.execCommand('copy'); t.remove(); }
+  document.getElementById('status').textContent = 'Copiado.';
+  setTimeout(()=>document.getElementById('status').textContent='',2000);
+};
+document.getElementById('reset').onclick = () => {
+  chosen = defaults(PROFILES.find(p=>p.id===active)); renderFlags(); renderOut();
+};
+
+chosen = defaults(PROFILES[0]);
+renderAll(); renderResults();
+</script>
+</body>
+</html>

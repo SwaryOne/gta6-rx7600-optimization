@@ -44,6 +44,12 @@ KLBF_TEXTURE_HASH_EVERY=16
 
 `VICTORY_THIN` e `VICTORY_THIN_THREADS` devem estar **ausentes**.
 
+## Gerador de perfis (index.html)
+
+Abra [`index.html`](index.html) no navegador — funciona via `file://`, sem servidor.
+Escolha um perfil, ajuste as flags, copie a linha e cole no launcher. Inclui os
+resultados medidos e a lista do que evitar.
+
 ## Como os dados foram coletados
 
 Cada linha da tabela vem de um cartão `KLBF Lab Bench BM-v1` de 5 minutos,
