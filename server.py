@@ -21,7 +21,7 @@ CARDS = os.path.join(KLBF, "bench-results")
 PROFILE = os.path.join(ROOT, "active-profile.json")
 PORT = int(os.environ.get("LAUNCHER_PORT", "8765"))
 
-_state = {"proc": None, "mode": None, "started": None, "cmd": None, "log": None}
+_state = {"proc": None, "mode": "", "started": None, "cmd": "", "log": ""}
 _lock = threading.Lock()
 
 OPTIONS = [
@@ -173,10 +173,22 @@ def status():
                 "profile": json.load(open(PROFILE)) if os.path.exists(PROFILE) else {"id":"estavel"}}
 
 
+def cache_ready():
+    home = os.environ.get("KLBF_HOME", os.path.expanduser("~/Saved Games/KLBF Lab"))
+    cache = os.path.join(home, "cache")
+    early = os.path.join(cache, "pipelines", "early-pipelines.txt")
+    try:
+        return os.path.exists(early) and len(open(early, encoding="utf-8", errors="replace").read().splitlines()) >= 1000
+    except Exception:
+        return False
+
+
 def start(mode, opts, preset, fg):
     stop()
+    if mode == "bench" and not cache_ready():
+        mode = "play"   # primeiro start precisa traduzir shaders e construir efeitos
     switches = ["-Fsr"] if preset == "S" else ["-FsrX", "-FsrQuality", "quality", "-Output", "1920x1080"]
-    switches += ["-FsrVersion", "3.1", "-Hooks", "-TexTrim", "-Memory", "light", "-NoPrecompile"]
+    switches += ["-FsrVersion", "3.1", "-Hooks", "-TexTrim", "-Memory", "light", "-SkipShaderCheck"]
     if fg:
         switches.append("-FrameGen")
     if mode == "bench":
@@ -262,7 +274,7 @@ class Handler(BaseHTTPRequestHandler):
                   bool(b.get("fg", True)))
             json.dump({"id":b.get("profile","estavel"),"options":b.get("options","")},
                       open(PROFILE,"w",encoding="utf-8"))
-            self._json({"ok":True})
+            self._json({"ok":True,"firstRun":b.get("mode")=="bench" and not cache_ready()})
         elif path == "/api/stop":
             stop(); self._json({"ok":True})
         else: self._json({"error":"not found"},404)

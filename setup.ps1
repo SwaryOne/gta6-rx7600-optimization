@@ -45,6 +45,22 @@ if (Test-Path -LiteralPath $play) {
     Ok 'KLBF Lab instalado.'
 }
 
+# Python: necessario para o backend.Instala via winget se faltar.
+$py = Get-Command python -ErrorAction SilentlyContinue
+if (-not $py) {
+    Info 'Python nao encontrado. Instalando Python 3 via winget...'
+    $winget = Get-Command winget -ErrorAction SilentlyContinue
+    if (-not $winget) {
+        Err 'Sem Python e sem winget. Instale Python 3.11+ em https://python.org/downloads'
+        exit 1
+    }
+    winget install --id Python.Python.3.12 --source winget `
+        --accept-source-agreements --accept-package-agreements --silent 2>&1 | Out-Null
+    $env:PATH = "$env:LOCALAPPDATA\Programs\Python\Python312;$env:LOCALAPPDATA\Programs\Python\Python312\Scripts;$env:PATH"
+    $py = Get-Command python -ErrorAction SilentlyContinue
+}
+if ($py) { Ok "Python: $($py.Source)" } else { Err 'Python ainda indisponivel. Abra um terminal novo e rode o setup de novo.'; exit 1 }
+
 # Componentes oficiais (Agility, FSR, DLSS, XeSS) sao baixados e verificados pelo proprio play.ps1.
 Info 'Componentes (Agility/FSR/DLSS/XeSS) serao baixados pelo KLBF Lab no primeiro start.'
 
@@ -63,6 +79,7 @@ if (-not $game) {
 if ($game) {
     Set-Content -LiteralPath (Join-Path $klbf 'game-folder.txt') -Value $game -Encoding utf8
     Ok "Pasta do jogo detectada: $game"
+    Info 'Shaders serao preparados pelo KLBF Lab no primeiro start.'
 } else {
     Info 'Nao encontrei a build do jogo. Ela NAO vem neste repo.'
     Info 'Coloque a pasta do jogo em Downloads ou defina GTA6_DIR antes de rodar o setup.'

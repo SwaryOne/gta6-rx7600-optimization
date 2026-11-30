@@ -296,9 +296,11 @@ async function poll(){
 }
 async function start(mode){
   try{
-    await api('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},
+    const r=await api('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({mode,options:optionsText(),profile:active,
         presetS:$('preset').value==='S',fg:$('fg').checked})});
+    if(r.firstRun){$('toast').textContent='Primeira execução: preparando shaders';$('toast').classList.add('show');
+      setTimeout(()=>{$('toast').classList.remove('show');$('toast').textContent='Copiado'},3500)}
     lastLines=0;poll();
   }catch(e){alert('Falha ao iniciar: '+e.message)}
 }
