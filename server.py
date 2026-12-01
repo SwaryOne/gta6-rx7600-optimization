@@ -47,6 +47,10 @@ OPTIONS = [
      "label":"Preparação primeiro","desc":"Prioriza a thread de preparação sobre cópias. Pensado para placas de 8–12 GB."},
     {"k":"VICTORY_CARD_LISTS","v":"1","risk":"exp","tier":"geral",
      "label":"Listas de cópias","desc":"Rastreia cópias alteradas em vez de varrer todas. Sem ganho medido na RX 7600."},
+    {"k":"KLBF_BORDERLESS","v":"1","risk":"safe","tier":"video",
+     "label":"Tela cheia sem borda","desc":"Ocupa a tela toda sem mudar de modo no Windows. Alternativa: janela."},
+    {"k":"KLBF_WINDOW_MONITOR","v":"0","risk":"safe","tier":"video",
+     "label":"Monitor","desc":"Monitor onde a janela abre, na ordem em que o Windows lista. 0 = principal."},
 ]
 
 NOTES = [

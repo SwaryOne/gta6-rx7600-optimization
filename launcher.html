@@ -146,6 +146,10 @@ code{font-family:ui-monospace,Menlo,monospace;background:#05080d;padding:1px 5px
       <div class="field"><label>Perfil de render</label>
         <select id="preset"><option value="S">Series S · 720p → 1080p FSR</option>
         <option value="X">Series X · 1080p</option></select></div>
+      <div class="field"><label>Modo de tela</label>
+        <select id="display"><option value="window">Janela</option>
+        <option value="borderless">Tela cheia sem borda (borderless)</option></select>
+        <p class="note">Tela cheia exclusiva não é suportada pelo runtime KLBF Lab; borderless ocupa a tela toda.</p></div>
       <div class="switch"><span>Frame generation x2</span><input type="checkbox" id="fg" checked></div>
       <div class="actions">
         <button class="btn play" id="play">▶ Jogar</button>
@@ -245,6 +249,15 @@ function renderFlags(){
   });
 }
 function optionsText(){return Object.entries(chosen).filter(([k,v])=>v!==''&&v!=null).map(([k,v])=>`${k}=${v}`).join(' ')}
+function syncDisplay(){
+  const sel=$('display'); if(!sel) return;
+  sel.value = chosen.KLBF_BORDERLESS ? 'borderless' : 'window';
+}
+$('display') && ($('display').onchange=()=>{
+  if($('display').value==='borderless') chosen.KLBF_BORDERLESS='1';
+  else delete chosen.KLBF_BORDERLESS;
+  renderFlags(); renderOut();
+});
 function renderOut(){$('out').textContent=optionsText()}
 function renderResults(){
   const best=Math.max(...CARDS.map(c=>c.shown||0));
@@ -253,7 +266,7 @@ function renderResults(){
     <td class="num ${c.shown===best?'best':''}">${(c.shown||0).toFixed(2)}</td>
     <td class="num">${c.freezes??'—'}</td></tr>`).join('');
 }
-function renderAll(){renderProfiles();renderFlags();renderOut();renderResults()}
+function renderAll(){renderProfiles();renderFlags();renderOut();renderResults();syncDisplay()}
 
 function drawChart(data){
   const c=$('chart'),x=c.getContext('2d'),w=c.width,h=c.height;
@@ -314,7 +327,7 @@ $('copy').onclick=async()=>{
     document.execCommand('copy');a.remove()}
   $('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1500);
 };
-$('reset').onclick=()=>{loadProfile();renderFlags();renderOut()};
+$('reset').onclick=()=>{loadProfile();renderFlags();renderOut();syncDisplay()};
 
 (async()=>{
   const [o,h,c]=await Promise.all([api('/api/options'),api('/api/hardware'),api('/api/cards')]);
