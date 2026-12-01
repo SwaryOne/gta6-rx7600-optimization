@@ -19,6 +19,7 @@ SETTINGS = os.path.join(os.environ.get("KLBF_HOME", os.path.expanduser("~/Saved 
 LOGDIR = os.path.join(os.environ.get("KLBF_HOME", os.path.expanduser("~/Saved Games/KLBF Lab")), "logs")
 CARDS = os.path.join(KLBF, "bench-results")
 PROFILE = os.path.join(ROOT, "active-profile.json")
+PRESET_FILE = os.path.join(ROOT, "active-preset.json")
 PORT = int(os.environ.get("LAUNCHER_PORT", "8765"))
 LOGROOT = os.path.join(ROOT, "logs")
 LOGCONFIG = os.path.join(ROOT, "log-config.json")
@@ -342,7 +343,20 @@ def status():
                 "session": _state.get("session") or (_log_state.get("session") if _log_state["enabled"] else ""),
                 "logging": {k: k in _log_state["files"] for k in LOGKINDS} if _log_state["enabled"] else {},
                 "exit": p.poll() if p and not running else None,
-                "profile": json.load(open(PROFILE)) if os.path.exists(PROFILE) else {"id":"estavel"}}
+                "profile": json.load(open(PROFILE)) if os.path.exists(PROFILE) else {"id":"estavel"},
+                "preset": active_preset()}
+
+
+def active_preset():
+    """Perfil de console ativo (S = Series S, X = Series X). Padrão: S."""
+    try:
+        if os.path.exists(PRESET_FILE):
+            v = json.load(open(PRESET_FILE, encoding="utf-8")).get("preset")
+            if v in ("S", "X"):
+                return v
+    except Exception:
+        pass
+    return "S"
 
 
 def cache_ready():
@@ -359,6 +373,8 @@ def start(mode, opts, preset, fg):
     stop()
     if mode == "bench" and not cache_ready():
         mode = "play"   # primeiro start precisa traduzir shaders e construir efeitos
+    preset = preset if preset in ("S", "X") else active_preset()
+    json.dump({"preset": preset}, open(PRESET_FILE, "w", encoding="utf-8"))
     switches = ["-Fsr"] if preset == "S" else ["-FsrX", "-FsrQuality", "quality", "-Output", "1920x1080"]
     switches += ["-FsrVersion", "3.1", "-Hooks", "-TexTrim", "-Memory", "light", "-SkipShaderCheck"]
     if fg:
@@ -468,11 +484,23 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         b = self._body()
         if path == "/api/start":
-            start(b.get("mode","play"), b.get("options",""), bool(b.get("presetS", True)),
+            preset = b.get("preset")
+            if preset not in ("S", "X"):
+                # compatibilidade com clientes antigos que enviam presetS
+                preset = "S" if b.get("presetS", True) else "X"
+            start(b.get("mode","play"), b.get("options",""), preset,
                   bool(b.get("fg", True)))
             json.dump({"id":b.get("profile","estavel"),"options":b.get("options","")},
                       open(PROFILE,"w",encoding="utf-8"))
-            self._json({"ok":True,"firstRun":b.get("mode")=="bench" and not cache_ready()})
+            self._json({"ok":True,"preset":preset,
+                        "firstRun":b.get("mode")=="bench" and not cache_ready()})
+        elif path == "/api/preset":
+            preset = b.get("preset")
+            if preset not in ("S", "X"):
+                self._json({"error": "preset deve ser S ou X"}, 400)
+            else:
+                json.dump({"preset": preset}, open(PRESET_FILE, "w", encoding="utf-8"))
+                self._json({"ok": True, "preset": preset})
         elif path == "/api/stop":
             stop(); self._json({"ok":True})
         elif path == "/api/logs-config":

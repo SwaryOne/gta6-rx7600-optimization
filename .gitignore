@@ -1,5 +1,6 @@
 _active-options.json
 active-profile.json
+active-preset.json
 __pycache__/
 *.pyc
 *.log

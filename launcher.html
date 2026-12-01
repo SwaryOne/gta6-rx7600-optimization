@@ -143,9 +143,10 @@ code{font-family:ui-monospace,Menlo,monospace;background:#05080d;padding:1px 5px
     </div>
     <div class="card">
       <h2>Execução</h2>
-      <div class="field"><label>Perfil de render</label>
-        <select id="preset"><option value="S">Series S · 720p → 1080p FSR</option>
-        <option value="X">Series X · 1080p</option></select></div>
+      <div class="field"><label>Console / perfil de render</label>
+        <select id="preset"><option value="S">Series S · 720p → 1080p FSR 3.1</option>
+        <option value="X">Series X · 1080p → 4K FSR 4</option></select>
+        <p class="note">S = mais leve (recomendado para RX 7600 8 GB). X = mais qualidade, exige mais GPU/RAM. A escolha fica salva e é usada no próximo start.</p></div>
       <div class="field"><label>Modo de tela</label>
         <select id="display"><option value="window">Janela</option>
         <option value="borderless">Tela cheia sem borda (borderless)</option></select>
@@ -325,7 +326,11 @@ async function loadLogConfig(){
 }
 
 let lastLines=0;
+function syncPreset(s){
+  if(s && s.preset && $('preset').value!==s.preset) $('preset').value=s.preset;
+}
 function renderStatus(s){
+  syncPreset(s);
   $('dot').className='dot'+(s.running?' live':'');
   $('stateText').textContent=s.running?(s.mode==='bench'?'Benchmark em curso':'Jogando'):'Desligado';
   $('play').disabled=!!s.running;$('bench').disabled=!!s.running;$('stop').disabled=!s.running;
@@ -351,12 +356,16 @@ async function start(mode){
   try{
     const r=await api('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({mode,options:optionsText(),profile:active,
-        presetS:$('preset').value==='S',fg:$('fg').checked})});
+        preset:$('preset').value,presetS:$('preset').value==='S',fg:$('fg').checked})});
     if(r.firstRun){$('toast').textContent='Primeira execução: preparando shaders';$('toast').classList.add('show');
       setTimeout(()=>{$('toast').classList.remove('show');$('toast').textContent='Copiado'},3500)}
     lastLines=0;poll();
   }catch(e){alert('Falha ao iniciar: '+e.message)}
 }
+$('preset').onchange=async()=>{
+  try{await api('/api/preset',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({preset:$('preset').value})})}catch(e){}
+};
 $('play').onclick=()=>start('play');
 $('bench').onclick=()=>start('bench');
 $('stop').onclick=async()=>{await api('/api/stop',{method:'POST'});poll()};

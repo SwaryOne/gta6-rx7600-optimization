@@ -42,6 +42,14 @@ isoladamente no seu PC antes de adotar.
      `GTA6_DIR` apontando para a pasta que contém `game_scarlett_master.exe`.
 3. O navegador abre em `http://127.0.0.1:8765`. Escolha um perfil e clique em **Jogar**.
 
+No card **Execução**, o seletor **Console / perfil de render** escolhe entre:
+- **Series S** (padrão) — 720p → 1080p com FSR 3.1; mais leve, recomendado para RX 7600 8 GB.
+- **Series X** — 1080p → 4K com FSR 4; mais qualidade, exige mais GPU/RAM.
+
+A escolha fica salva em `active-preset.json` e é usada no próximo start (enviada como
+`-Fsr` ou `-FsrX`/`-FsrQuality`/`-Output 1920x1080` ao `play.ps1`). O status do launcher
+mostra o preset ativo.
+
 Para usar outra instalação do KLBF Lab, defina `KLBF_DIR` antes de rodar o `.cmd`.
 
 
