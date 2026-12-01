@@ -28,7 +28,21 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-KLBF = os.environ.get("KLBF_DIR", ROOT)
+
+
+def _find_klbf_root():
+    """KLBF_DIR manda; sem ele, usa a pasta do runtime ao lado do repo."""
+    env = os.environ.get("KLBF_DIR")
+    if env and os.path.isdir(env):
+        return env
+    for candidate in (os.path.join(ROOT, "KLBF-Lab-win64"), ROOT,
+                      os.path.expanduser("~/Downloads/GTA 6/KLBF-Lab-win64")):
+        if os.path.isfile(os.path.join(candidate, "play.ps1")):
+            return candidate
+    return ROOT
+
+
+KLBF = _find_klbf_root()
 KLBF_HOME = os.environ.get("KLBF_HOME", os.path.expanduser("~/Saved Games/KLBF Lab"))
 SETTINGS = os.path.join(KLBF_HOME, "launcher", "settings.json")
 LOGDIR = os.path.join(KLBF_HOME, "logs")
@@ -42,7 +56,8 @@ LOGCONFIG = os.path.join(ROOT, "log-config.json")
 LOGKINDS = ("errors", "events", "metrics", "general")
 LAUNCHER_VERSION = "2.0.0"
 
-_state = {"proc": None, "mode": "", "started": None, "cmd": "", "log": "", "session": "", "first_run": False}
+_state = {"proc": None, "mode": "", "started": None, "cmd": "", "log": "", "session": "", "first_run": False,
+          "settings": None}
 _lock = threading.Lock()
 _log_state = {"enabled": False, "files": {}, "offset": 0, "path": "", "session": "", "last_sample": 0, "cpu_prev": None}
 _hw_cache = {"at": 0.0, "data": None}
@@ -56,68 +71,68 @@ _games_cache = {"at": 0.0, "data": None}
 OPTIONS = [
     {"k": "KLBF_TEXTURE_SHARE", "v": "40", "risk": "safe", "tier": "vram",
      "label": "Texturas na VRAM",
-     "desc": "Mais texturas ficam na VRAM em vez de memoria compartilhada. Ganho medido na RX 7600 8 GB."},
+     "desc": "Mais texturas ficam na VRAM em vez de memória compartilhada. Ganho medido na RX 7600 8 GB."},
     {"k": "KLBF_FAST_RECORD", "v": "1", "risk": "safe", "tier": "cpu",
-     "label": "Gravacao rapida",
-     "desc": "Menos retencao nas threads de gravacao. Ganho de ~26% no Xeon 8c/16t; teste no seu hardware."},
+     "label": "Gravação rápida",
+     "desc": "Menos retenção nas threads de gravação. Ganho de ~26% no Xeon 8c/16t; teste no seu hardware."},
     {"k": "VICTORY_ASK_EARLY", "v": "1", "risk": "exp", "tier": "cpu",
      "label": "Write-check antecipado",
-     "desc": "Checa escritas em fatias durante a gravacao. Maior ganho isolado medido (+17% exibidos, -43% freezes)."},
+     "desc": "Checa escritas em fatias durante a gravação. Maior ganho isolado medido (+17% exibidos, -43% freezes)."},
     {"k": "KLBF_RECLAIM_EARLY", "v": "1", "risk": "exp", "tier": "memoria",
      "label": "Reclaim antecipado",
-     "desc": "Libera memoria antes do teto de shared GPU. Ajuda especialmente em 8-16 GB de RAM."},
+     "desc": "Libera memória antes do teto de shared GPU. Ajuda especialmente em 8-16 GB de RAM."},
     {"k": "KLBF_TEXTURE_HASH_EVERY", "v": "16", "risk": "exp", "tier": "cpu",
      "label": "Hash de textura 16",
-     "desc": "Menos hash por frame; pode atrasar texturas em videos/telas. Compare no seu jogo."},
+     "desc": "Menos hash por frame; pode atrasar texturas em vídeos/telas. Compare no seu jogo."},
     {"k": "VICTORY_TEXTURE_MIP_DROP", "v": "1", "risk": "exp", "tier": "vram",
      "label": "Mip drop 1",
-     "desc": "Menos VRAM, texturas mais suaves. Util em placas de 8 GB; desligue se notar perda de nitidez."},
+     "desc": "Menos VRAM, texturas mais suaves. Útil em placas de 8 GB; desligue se notar perda de nitidez."},
     {"k": "KLBF_OWNERLESS_VIEWS", "v": "1048576", "risk": "safe", "tier": "estabilidade",
-     "label": "Limite de views orfas",
-     "desc": "Evita vazamento de views em sessoes longas. Padrao do launcher; incluido para A/B."},
+     "label": "Limite de views órfãs",
+     "desc": "Evita vazamento de views em sessões longas. Padrão do launcher; incluído para A/B."},
     {"k": "KLBF_EXACT_TRIM", "v": "1", "risk": "safe", "tier": "memoria",
      "label": "Trim exato",
-     "desc": "Libera copias de views ociosas apos 60 s. Menos RAM, com custo de recopiar sob demanda."},
+     "desc": "Libera cópias de views ociosas após 60 s. Menos RAM, com custo de recopiar sob demanda."},
     {"k": "KLBF_GPU_DETILE", "v": "1", "risk": "exp", "tier": "amd",
      "label": "Detiling na GPU",
-     "desc": "Move a conversao de texturas da CPU para a GPU. Pode ajudar em CPU limitada."},
+     "desc": "Move a conversão de texturas da CPU para a GPU. Pode ajudar em CPU limitada."},
     {"k": "KLBF_WIDE_FIRST", "v": "1", "risk": "exp", "tier": "vram",
-     "label": "Preparacao primeiro",
-     "desc": "Prioriza a thread de preparacao sobre copias. Pensado para placas de 8-12 GB."},
+     "label": "Preparação primeiro",
+     "desc": "Prioriza a thread de preparação sobre cópias. Pensado para placas de 8-12 GB."},
     {"k": "VICTORY_CARD_LISTS", "v": "1", "risk": "exp", "tier": "cpu",
-     "label": "Listas de copias",
-     "desc": "Rastreia copias alteradas em vez de varrer todas. Sem ganho medido na RX 7600."},
+     "label": "Listas de cópias",
+     "desc": "Rastreia cópias alteradas em vez de varrer todas. Sem ganho medido na RX 7600."},
     {"k": "KLBF_POOL_GATE", "v": "1", "risk": "exp", "tier": "vram",
-     "label": "Portao do pool",
-     "desc": "Mantem o cartao dentro do orcamento de VRAM em sessoes longas; evita picos de 0,8-1 GB."},
+     "label": "Portão do pool",
+     "desc": "Mantém o cartão dentro do orçamento de VRAM em sessões longas; evita picos de 0,8-1 GB."},
     {"k": "KLBF_PRESSURE_LEVELS", "v": "1", "risk": "exp", "tier": "vram",
-     "label": "Niveis sob pressao",
-     "desc": "Com a VRAM cheia, cria texturas sem os dois maiores niveis em vez de esperar."},
+     "label": "Níveis sob pressão",
+     "desc": "Com a VRAM cheia, cria texturas sem os dois maiores níveis em vez de esperar."},
     {"k": "VICTORY_BIG_VIEW_HEAP", "v": "1", "risk": "exp", "tier": "vram",
      "label": "Heap de views grande",
      "desc": "Mais slots para tables em locais cheios; cerca de 128 MB extras de VRAM."},
     {"k": "KLBF_HEAP_SKIP", "v": "1", "risk": "exp", "tier": "cpu",
      "label": "Heap skip",
-     "desc": "Pula slots de textura reescritos sem mudanca. Pode mostrar textura antiga por um instante."},
+     "desc": "Pula slots de textura reescritos sem mudança. Pode mostrar textura antiga por um instante."},
     {"k": "KLBF_REBAR_UPLOAD", "v": "1", "risk": "exp", "tier": "amd",
      "label": "Upload ReBAR",
-     "desc": "Uploads direto na VRAM; exige Resizable BAR/SAM ativo. Sem ReBAR nao faz efeito."},
+     "desc": "Uploads direto na VRAM; exige Resizable BAR/SAM ativo. Sem ReBAR não faz efeito."},
     {"k": "KLBF_APU_ASYNC", "v": "1", "risk": "safe", "tier": "cpu",
-     "label": "Audio assincrono",
-     "desc": "Decodifica pacotes Opus em thread propria, tirando trabalho das threads do frame."},
+     "label": "Áudio assíncrono",
+     "desc": "Decodifica pacotes Opus em thread própria, tirando trabalho das threads do frame."},
     {"k": "KLBF_BORDERLESS", "v": "1", "risk": "safe", "tier": "video",
      "label": "Tela cheia sem borda",
-     "desc": "Ocupa a tela toda sem mudar de modo no Windows. Controlado pelo cartao de tela."},
+     "desc": "Ocupa a tela toda sem mudar de modo no Windows. Controlado pelo cartão de tela."},
     {"k": "KLBF_WINDOW_MONITOR", "v": "0", "risk": "safe", "tier": "video",
      "label": "Monitor",
-     "desc": "Monitor onde a janela abre, na ordem do Windows. Controlado pelo cartao de tela."},
+     "desc": "Monitor onde a janela abre, na ordem do Windows. Controlado pelo cartão de tela."},
 ]
 
 NOTES = [
-    {"t": "VICTORY_THIN", "d": "Em RX 7600 8 GB + Xeon causou command lists invalidas (~7 min). Em outras maquinas pode ser util; teste por sua conta e risco."},
-    {"t": "VICTORY_STALE_TEXTURES=overlap", "d": "Regra mais ampla de views obsoletas: nas nossas medicoes piorou a imagem. Pode comportar-se diferente em outro driver/GPU."},
-    {"t": "KLBF_TEXTURE_MAX_DIM", "d": "Corta niveis de detalhe. Reduz VRAM, mas produziu glitches aqui. Compare visualmente."},
-    {"t": "KLBF_REBAR_DIRECT", "d": "Requer Resizable BAR/SAM. Util em placas de 16 GB segundo o upstream; nao testado em 8 GB."},
+    {"t": "VICTORY_THIN", "d": "Em RX 7600 8 GB + Xeon causou command lists inválidas (~7 min). Em outras máquinas pode ser útil; teste por sua conta e risco."},
+    {"t": "VICTORY_STALE_TEXTURES=overlap", "d": "Regra mais ampla de views obsoletas: nas nossas medições piorou a imagem. Pode comportar-se diferente em outro driver/GPU."},
+    {"t": "KLBF_TEXTURE_MAX_DIM", "d": "Corta níveis de detalhe. Reduz VRAM, mas produziu glitches aqui. Compare visualmente."},
+    {"t": "KLBF_REBAR_DIRECT", "d": "Requer Resizable BAR/SAM. Útil em placas de 16 GB segundo o upstream; não testado em 8 GB."},
 ]
 
 BASE = [
@@ -131,15 +146,15 @@ BASE = [
 ]
 
 PROFILES = {
-    "estavel": {"name": "Estavel", "tag": "RECOMENDADO",
-                "desc": "As duas flags com melhor relacao ganho/risco.",
+    "estavel": {"name": "Estável", "tag": "RECOMENDADO",
+                "desc": "As duas flags com melhor relação ganho/risco.",
                 "on": ["KLBF_TEXTURE_SHARE", "KLBF_FAST_RECORD"], "off": []},
-    "max": {"name": "Maximo medido", "tag": "MAIS FPS",
+    "max": {"name": "Máximo medido", "tag": "MAIS FPS",
             "desc": "As cinco flags do teste que rendeu mais FPS exibidos.",
             "on": ["KLBF_TEXTURE_SHARE", "KLBF_FAST_RECORD", "VICTORY_ASK_EARLY",
                    "KLBF_RECLAIM_EARLY", "KLBF_TEXTURE_HASH_EVERY"], "off": []},
     "original": {"name": "Original", "tag": "BASELINE",
-                 "desc": "Sem as otimizacoes medidas; util para comparar.",
+                 "desc": "Sem as otimizações medidas; útil para comparar.",
                  "on": [], "off": ["KLBF_TEXTURE_SHARE", "KLBF_FAST_RECORD"]},
 }
 
@@ -172,13 +187,13 @@ FG_LABELS = {
 FPS_CAPS = [0, 30, 40, 60, 90, 120, 144, 165, 240]
 BENCH_LENGTHS = ["Short", "Medium", "Long", "Marathon"]
 EXPERIMENTAL = {
-    "heapSkip": {"switch": "-HeapSkip", "label": "Heap skip", "desc": "Pula slots reescritos sem mudanca; pode mostrar textura antiga por um instante."},
-    "heapSkipVerify": {"switch": "-HeapSkipVerify", "label": "Verificar heap skip", "desc": "Confere cada slot ignorado e registra divergencias. Mais lento."},
+    "heapSkip": {"switch": "-HeapSkip", "label": "Heap skip", "desc": "Pula slots reescritos sem mudança; pode mostrar textura antiga por um instante."},
+    "heapSkipVerify": {"switch": "-HeapSkipVerify", "label": "Verificar heap skip", "desc": "Confere cada slot ignorado e registra divergências. Mais lento."},
     "rebarUpload": {"switch": "-RebarUpload", "label": "Upload ReBAR", "desc": "Uploads direto na VRAM. Requer Resizable BAR/SAM."},
-    "refreshCoalesce": {"switch": "-RefreshCoalesce", "label": "Refresh coalesce", "desc": "Junta refreshes de buffer que se tocam em um so."},
-    "pagePool": {"switch": "-PagePool", "label": "Pool de paginas 16 GB", "desc": "Compartilha paginas de textura para usar menos RAM. Pode travar."},
-    "safe8gb": {"switch": "-Safe8GB", "label": "Modo seguro 8 GB", "desc": "Para uploads em 65% do orcamento da placa em vez de 90%."},
-    "emergencyReclaim": {"switch": "-EmergencyReclaim", "label": "Reclaim de emergencia", "desc": "Libera memoria ociosa quando o commit livre cai abaixo de 2,5 GB."},
+    "refreshCoalesce": {"switch": "-RefreshCoalesce", "label": "Refresh coalesce", "desc": "Junta refreshes de buffer que se tocam em um só."},
+    "pagePool": {"switch": "-PagePool", "label": "Pool de páginas 16 GB", "desc": "Compartilha páginas de textura para usar menos RAM. Pode travar."},
+    "safe8gb": {"switch": "-Safe8GB", "label": "Modo seguro 8 GB", "desc": "Faz uploads em 65% do orçamento da placa em vez de 90%."},
+    "emergencyReclaim": {"switch": "-EmergencyReclaim", "label": "Reclaim de emergência", "desc": "Libera memória ociosa quando o commit livre cai abaixo de 2,5 GB."},
 }
 
 DEFAULT_SETTINGS = {
@@ -197,9 +212,16 @@ FLAG_VALUE_RE = re.compile(r"^[A-Za-z0-9_.,:+/=\-]+$")
 LAUNCH_RE = re.compile(r"^((KLBF|VICTORY)_[A-Z0-9_]+)=([A-Za-z0-9_.,:+/=\-]+)$")
 ALLOWED_FLAGS = {o["k"] for o in OPTIONS} | {x.split("=", 1)[0] for x in BASE}
 
+ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
+
+
+def strip_ansi(text):
+    return ANSI_RE.sub("", text)
+
+
 MEMTREND_RE = re.compile(
     r"KLBF memory trend \| t=([^|]+) \| RAM process (\d+) MB \| VRAM (\d+) MB \| "
-    r"shared (\d+) MB \| fps ([\d.]+) \| (\S+)")
+    r"shared (\d+) MB \| fps ([\d.]+)(?: \| (\S+))?")
 FRAMEGEN_RE = re.compile(r"frames rendered and frames shown.*?real=([\d.]+) presented=([\d.]+)")
 FPS_RE = re.compile(r"(\d+\.\d+) fps,.*?(\d+) draws/frame")
 ERROR_RE = re.compile(
@@ -398,7 +420,7 @@ def capabilities(hw=None):
     gpu = gpu_info(hw)
     vendor, generation, rtx_gen, arc = gpu["vendor"], gpu["generation"], gpu["rtx_gen"], gpu["arc"]
     vram = gpu["vram"] or 0
-    name = gpu["name"] or "GPU nao detectada"
+    name = gpu["name"] or "GPU não detectada"
 
     recommended = "fsr3.1"
     if vendor == "nvidia" and rtx_gen >= 2:
@@ -411,28 +433,28 @@ def capabilities(hw=None):
     upscalers = [
         {"key": "title", "upscaler": "title", "version": "", "label": "Built-in (console)",
          "desc": "O upscaler interno do jogo. Sem frame generation e sem preset de qualidade.",
-         "available": True, "recommended": False, "experimental": False, "note": "Disponivel no Series X."},
+         "available": True, "recommended": False, "experimental": False, "note": "Disponível no Series X."},
         {"key": "fsr4", "upscaler": "fsr", "version": "4", "label": "AMD FSR 4",
-         "desc": "O mais nitido da AMD; usa o modelo novo do FidelityFX.",
+         "desc": "O mais nítido da AMD; usa o modelo novo do FidelityFX.",
          "available": True, "recommended": recommended == "fsr4",
          "experimental": generation not in ("RDNA 4",),
          "note": "Recomendado na RDNA 4." if generation == "RDNA 4" else "Pesado nesta GPU; teste antes."},
         {"key": "fsr3.1", "upscaler": "fsr", "version": "3.1", "label": "AMD FSR 3.1",
-         "desc": "Equilibrio entre nitidez e custo; recomendado na RX 7600.",
+         "desc": "Equilíbrio entre nitidez e custo; recomendado na RX 7600.",
          "available": True, "recommended": recommended == "fsr3.1",
          "experimental": False, "note": "Recomendado nesta GPU."},
         {"key": "fsr2", "upscaler": "fsr", "version": "2", "label": "AMD FSR 2",
-         "desc": "Compatibilidade maxima. Nao aceita frame generation.",
-         "available": True, "recommended": False, "experimental": True, "note": "Ultimo recurso."},
+         "desc": "Compatibilidade máxima. Não aceita frame generation.",
+         "available": True, "recommended": False, "experimental": True, "note": "Último recurso."},
         {"key": "dlss", "upscaler": "dlss", "version": "", "label": "NVIDIA DLSS",
          "desc": "Super resolution da NVIDIA via Streamline.",
          "available": vendor == "nvidia" and rtx_gen >= 2,
          "recommended": recommended == "dlss", "experimental": False,
          "note": "Requer GeForce RTX." if not (vendor == "nvidia" and rtx_gen >= 2) else "Recomendado em RTX."},
         {"key": "xess", "upscaler": "xess", "version": "", "label": "Intel XeSS",
-         "desc": "Upscaler da Intel; roda tambem em placas AMD e NVIDIA.",
+         "desc": "Upscaler da Intel; roda também em placas AMD e NVIDIA.",
          "available": True, "recommended": recommended == "xess",
-         "experimental": vendor != "intel", "note": "Recomendado no Arc." if arc else "Compativel; experimental fora do Arc."},
+         "experimental": vendor != "intel", "note": "Recomendado no Arc." if arc else "Compatível; experimental fora do Arc."},
     ]
 
     frame_gen = [
@@ -473,14 +495,14 @@ def capabilities(hw=None):
         "fpsCaps": fps_caps,
         "resolutions": modes,
         "editions": [
-            {"id": "S", "label": "Series S", "short": "720p -> 1080p",
+            {"id": "S", "label": "Series S", "short": "720p → 1080p",
              "desc": "Mais leve, feito para 8 GB de VRAM.", "recommended": vram <= 10},
-            {"id": "X", "label": "Series X", "short": "1080p -> 4K",
-             "desc": "Mais qualidade; use resolucao personalizada.", "recommended": vram > 10},
+            {"id": "X", "label": "Series X", "short": "1080p → 4K",
+             "desc": "Mais qualidade; use resolução personalizada.", "recommended": vram > 10},
         ],
         "lowLatency": {
             "label": {"amd": "AMD Radeon Anti-Lag 2", "nvidia": "NVIDIA Reflex",
-                      "intel": "Intel XeLL"}.get(vendor, "Baixa latencia"),
+                      "intel": "Intel XeLL"}.get(vendor, "Baixa latência"),
             "kind": {"amd": "antilag", "nvidia": "reflex", "intel": "xell"}.get(vendor, ""),
             "available": vendor in ("amd", "nvidia", "intel"),
             "blockedByFsr": vendor == "amd",
@@ -611,8 +633,8 @@ def parse_launch_options(text):
     for token in (text or "").split():
         match = LAUNCH_RE.match(token)
         if not match:
-            raise ValueError("Launch option invalida: %s. Use NOME=valor, com NOME em maiusculas "
-                             "comecando por KLBF_ ou VICTORY_." % token)
+            raise ValueError("Launch option inválida: %s. Use NOME=valor, com NOME em maiúsculas "
+                             "começando por KLBF_ ou VICTORY_." % token)
         found[match.group(1)] = match.group(3)
     return found
 
@@ -704,6 +726,18 @@ def normalize_settings(data, strict=False, hw=None):
         fg_caps = {f["key"]: f for f in caps["frameGen"]}
         if up["frameGen"] != "off" and not fg_caps.get(up["frameGen"], {}).get("available"):
             up["frameGen"] = "off"
+    cap = s["video"]["fpsCap"]
+    if cap:
+        hz = as_int(hw.get("hz"), 0)
+        mult = 1
+        if up["frameGen"] == "fsr":
+            mult = 2
+        else:
+            match = re.match(r"^(?:dlss|xess)(\d)$", up["frameGen"])
+            if match:
+                mult = int(match.group(1))
+        if (hz and cap > hz) or (mult > 1 and cap / mult < 15):
+            s["video"]["fpsCap"] = 0
 
     perf = s["performance"]
     perf["profile"] = perf.get("profile") if perf.get("profile") in PROFILES else "estavel"
@@ -764,6 +798,7 @@ def load_settings():
     else:
         settings = normalize_settings(_default_from_hardware(get_hardware()), strict=False)
         save_settings(settings)
+        return copy.deepcopy(settings)
     _settings_cache.update(mtime=mtime, data=copy.deepcopy(settings))
     return settings
 
@@ -800,18 +835,16 @@ def low_latency_kind(settings, hw=None):
     gpu = gpu_info(hw)
     up, video = settings["upscaling"], settings["video"]
     fg = up["frameGen"]
-    if fg.startswith("dlss"):
-        return "reflex" if gpu["vendor"] in ("nvidia", "generic") else ""
-    if fg.startswith("xess"):
-        return "xell" if gpu["vendor"] in ("intel", "generic") else ""
-    if not video.get("lowLatency"):
-        return ""
-    if gpu["vendor"] == "amd":
-        return "" if fg == "fsr" else "antilag"
-    if gpu["vendor"] == "nvidia":
-        return "reflex"
-    if gpu["vendor"] == "intel":
-        return "xell"
+    wants = bool(video.get("lowLatency"))
+    vendor = gpu["vendor"]
+    if vendor == "nvidia":
+        return "reflex" if (fg.startswith("dlss") or wants) else ""
+    if vendor == "intel":
+        return "xell" if (fg.startswith("xess") or wants) else ""
+    if vendor == "amd":
+        if fg == "fsr":
+            return ""
+        return "antilag" if wants else ""
     return ""
 
 
@@ -871,6 +904,14 @@ def build_switches(settings, mode="play", game=None):
     return [str(x) for x in switches]
 
 
+def primary_monitor_index():
+    """Indice do monitor principal na mesma ordem que o hardware/launcher usam."""
+    for index, screen in enumerate(get_hardware().get("screens") or []):
+        if screen.get("primary"):
+            return index
+    return 0
+
+
 def options_for(settings, overrides=None):
     profile = PROFILES.get(settings["performance"]["profile"], PROFILES["estavel"])
     data = {}
@@ -901,14 +942,13 @@ def options_for(settings, overrides=None):
                 data[key] = str(value)
 
     video = settings["video"]
-    if video["display"] == "borderless":
-        data["KLBF_BORDERLESS"] = "1"
-    else:
-        data.pop("KLBF_BORDERLESS", None)
-    if video["monitor"] >= 0:
-        data["KLBF_WINDOW_MONITOR"] = str(video["monitor"])
-    else:
-        data.pop("KLBF_WINDOW_MONITOR", None)
+    # play.ps1 aplica as configuracoes antigas do launcher (janela/sem borda e monitor)
+    # antes das opcoes -More. Omitir estas chaves faria a escolha antiga vencer sempre
+    # que o cartao de tela pedisse janela ou o monitor principal; por isso vao sempre
+    # explicitas. Em play.ps1, -More tem a ultima palavra (linha 509).
+    data["KLBF_BORDERLESS"] = "1" if video["display"] == "borderless" else "0"
+    monitor = video["monitor"] if video["monitor"] >= 0 else primary_monitor_index()
+    data["KLBF_WINDOW_MONITOR"] = str(monitor)
 
     try:
         data.update(parse_launch_options(settings["performance"].get("launchOptions", "")))
@@ -977,34 +1017,34 @@ def preflight(settings=None):
     fsr_path = settings["game"]["edition"] == "S" or up in ("fsr", "dlss", "xess")
     checks = [
         {"id": "game", "label": "Build do jogo", "ok": bool(game),
-         "detail": (game["folder"] if game else "Nao encontrada")},
+         "detail": (game["folder"] if game else "Não encontrada")},
         {"id": "runtime", "label": "Runtime KLBF Lab", "ok": bool(victory),
-         "detail": (victory or "victory.exe nao encontrado")},
+         "detail": (victory or "victory.exe não encontrado")},
         {"id": "cache", "label": "Cache de shaders", "ok": cache["ready"],
          "detail": ("%d efeitos preparados" % cache["effects"]) if cache["ready"] else
                    ("%d efeitos; propor acima de 1.000" % cache["effects"])},
         {"id": "agility", "label": "Agility SDK", "ok": components["agility"],
-         "detail": "D3D12 pronto" if components["agility"] else "sera baixado no primeiro start"},
+         "detail": "D3D12 pronto" if components["agility"] else "será baixado no primeiro start"},
         {"id": "upscaler", "label": "Upscaler", "ok": (not fsr_path) or components["ffx"],
-         "detail": "arquivos FSR presentes" if components["ffx"] else "FSR sera baixado no primeiro start"},
+         "detail": "arquivos FSR presentes" if components["ffx"] else "FSR será baixado no primeiro start"},
     ]
     if settings["upscaling"]["frameGen"].startswith("dlss"):
         checks.append({"id": "streamline", "label": "Streamline/DLSS", "ok": components["streamline"],
-                       "detail": "pronto" if components["streamline"] else "sera baixado no primeiro start"})
+                       "detail": "pronto" if components["streamline"] else "será baixado no primeiro start"})
     if settings["upscaling"]["frameGen"].startswith("xess") or up == "xess":
         checks.append({"id": "xess", "label": "XeSS", "ok": components["xess"],
-                       "detail": "pronto" if components["xess"] else "sera baixado no primeiro start"})
+                       "detail": "pronto" if components["xess"] else "será baixado no primeiro start"})
     critical = {"game", "runtime"}
     ready = all(c["ok"] for c in checks if c["id"] in critical)
     warnings = []
     if not game:
-        warnings.append("A build do jogo nao foi encontrada. Defina a pasta abaixo.")
+        warnings.append("A build do jogo não foi encontrada. Defina a pasta abaixo.")
     if not victory:
-        warnings.append("O runtime KLBF Lab nao foi encontrado. Rode o setup novamente.")
+        warnings.append("O runtime KLBF Lab não foi encontrado. Rode o setup novamente.")
     if not cache["ready"]:
-        warnings.append("Cache frio: o primeiro start prepara shaders e o benchmark sera aberto em modo jogo.")
+        warnings.append("Cache frio: o primeiro start prepara shaders e o benchmark será aberto em modo jogo.")
     if fsr_path and not components["ffx"]:
-        warnings.append("Os arquivos do FSR serao baixados no primeiro start; sem internet o upscaler interno sera usado.")
+        warnings.append("Os arquivos do FSR serão baixados no primeiro start; sem internet o upscaler interno será usado.")
     return {"ready": ready, "checks": checks, "warnings": warnings, "game": game,
             "cache": cache, "components": components, "victory": victory}
 
@@ -1045,9 +1085,9 @@ def tail(path, count=80):
         with open(path, "rb") as f:
             f.seek(0, os.SEEK_END)
             size = f.tell()
-            f.seek(max(0, size - 300000))
+            f.seek(max(0, size - 2000000))
             text = f.read().decode("utf-8", "replace")
-        return text.splitlines()[-count:]
+        return [strip_ansi(line) for line in text.splitlines()[-count:]]
     except Exception:
         return []
 
@@ -1069,7 +1109,9 @@ def status():
         proc = _state["proc"]
         running = proc is not None and proc.poll() is None
         log = _state.get("log") or latest_run_log()
-        lines = tail(log, 120)
+        # A cauda pode estar tomada por avisos de textura; 120 linhas escondiam
+        # FPS e memoria. O recorte devolvido a UI continua sendo as 60 ultimas.
+        lines = tail(log, 5000)
         fps = []
         for line in lines:
             match = FPS_RE.search(line)
@@ -1079,7 +1121,7 @@ def status():
         for line in reversed(lines):
             match = MEMTREND_RE.search(line)
             if match:
-                metrics = {"t": match.group(1), "ram_mb": int(match.group(2)),
+                metrics = {"t": match.group(1).strip(), "ram_mb": int(match.group(2)),
                            "vram_mb": int(match.group(3)), "shared_mb": int(match.group(4)),
                            "fps": float(match.group(5)), "device": match.group(6)}
                 if not fps:
@@ -1093,6 +1135,10 @@ def status():
                 break
         started = _state.get("started")
         uptime = int(time.time() - started) if (running and started) else 0
+        # O resumo deve refletir a sessao em execucao, nao o que estiver salvo
+        # agora: alterar um cartao durante o jogo nao muda o runtime ja iniciado.
+        if running and _state.get("settings"):
+            settings = _state["settings"]
         summary = {
             "edition": settings["game"]["edition"],
             "editionLabel": EDITION_LABELS[settings["game"]["edition"]],
@@ -1140,12 +1186,12 @@ def hardware_public():
     if not monitors:
         monitors = [{"index": 0, "label": "Monitor principal", "detail": "", "primary": True}]
     return {
-        "gpu": hw.get("gpu") or "Nao detectada",
+        "gpu": hw.get("gpu") or "Não detectada",
         "gpu_vendor": caps["gpu"]["vendor"],
         "gpu_generation": caps["gpu"]["generation"],
         "gpu_vram": hw.get("vram") or 0,
         "gpu_driver": hw.get("driver") or "",
-        "cpu": hw.get("cpu") or "Nao detectado",
+        "cpu": hw.get("cpu") or "Não detectado",
         "cores": hw.get("cores") or 0,
         "threads": hw.get("threads") or 0,
         "ram_gb": hw.get("ram") or 0,
@@ -1259,7 +1305,7 @@ def log_collector():
         except Exception:
             continue
         for raw in chunk.decode("utf-8", "replace").splitlines():
-            line = raw.strip()
+            line = strip_ansi(raw).strip()
             if not line:
                 continue
             write_log("general", line)
@@ -1312,18 +1358,18 @@ def stop():
 
 def start_game(mode, settings):
     if mode not in ("play", "bench"):
-        raise ValueError("Modo invalido.")
+        raise ValueError("Modo inválido.")
     settings = normalize_settings(settings, strict=True)
     save_settings(settings)
     stop()
 
     game = pick_game(settings)
     if not game:
-        raise RuntimeError("Build do jogo nao encontrada. Escolha a pasta que contem "
-                           "game_scarlett_master.exe no cartao Versao do jogo.")
+        raise RuntimeError("Build do jogo não encontrada. Escolha a pasta que contém "
+                           "game_scarlett_master.exe no cartão Versão do jogo.")
     victory = resolve_victory()
     if not victory:
-        raise RuntimeError("victory.exe nao encontrado. Rode o setup do KLBF Lab novamente.")
+        raise RuntimeError("victory.exe não encontrado. Rode o setup do KLBF Lab novamente.")
 
     first_run = False
     if mode == "bench" and not cache_info()["ready"]:
@@ -1347,6 +1393,7 @@ def start_game(mode, settings):
         _state["cmd"] = " ".join(cmd)
         _state["log"] = None
         _state["first_run"] = first_run
+        _state["settings"] = copy.deepcopy(settings)
     sid = begin_log_session()
     _state["session"] = sid or ""
     if sid:
@@ -1381,7 +1428,13 @@ def bootstrap():
     return {
         "launcher": {"version": LAUNCHER_VERSION, "runtime": runtime_version(), "port": PORT},
         "settings": settings,
-        "catalog": {"options": OPTIONS, "profiles": PROFILES, "base": BASE, "notes": NOTES},
+        "catalog": {"options": OPTIONS, "profiles": PROFILES, "base": BASE, "notes": NOTES,
+                    "experimental": EXPERIMENTAL, "fpsCaps": FPS_CAPS,
+                    "benchLengths": BENCH_LENGTHS, "editionLabels": EDITION_LABELS,
+                    "qualityLabels": QUALITY_LABELS, "upscalerLabels": UPSCALER_LABELS,
+                    "fgLabels": FG_LABELS},
+        "preview": {"switches": build_switches(settings), "options": options_for(settings),
+                    "lowLatency": low_latency_kind(settings)},
         "capabilities": caps,
         "hardware": hardware_public(),
         "games": games,
@@ -1514,7 +1567,21 @@ class Handler(BaseHTTPRequestHandler):
             settings = normalize_settings(data, strict=True)
             save_settings(settings)
             _games_cache["data"] = None
-            self._json({"ok": True, "settings": settings, "preflight": preflight(settings)})
+            self._json({"ok": True, "settings": settings, "preflight": preflight(settings),
+                        "preview": {"switches": build_switches(settings),
+                                    "options": options_for(settings),
+                                    "lowLatency": low_latency_kind(settings)}})
+        elif path == "/api/preview":
+            saved = load_settings()
+            patch = body.get("settings")
+            merged = deep_merge(saved, patch) if isinstance(patch, dict) else saved
+            settings = normalize_settings(merged, strict=True)
+            mode = body.get("mode", "play")
+            self._json({"ok": True, "settings": settings,
+                        "switches": build_switches(settings, mode if mode in ("play", "bench") else "play"),
+                        "options": options_for(settings),
+                        "lowLatency": low_latency_kind(settings),
+                        "preflight": preflight(settings)})
         elif path == "/api/start":
             saved = load_settings()
             patch = body.get("settings")
@@ -1550,7 +1617,10 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/settings/reset":
             settings = reset_settings()
             _games_cache["data"] = None
-            self._json({"ok": True, "settings": settings, "preflight": preflight(settings)})
+            self._json({"ok": True, "settings": settings, "preflight": preflight(settings),
+                        "preview": {"switches": build_switches(settings),
+                                    "options": options_for(settings),
+                                    "lowLatency": low_latency_kind(settings)}})
         elif path == "/api/stop":
             stop()
             self._json({"ok": True})
