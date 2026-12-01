@@ -1,389 +1,2611 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="obsidian">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KLBF Launcher · RX 7600 8GB</title>
+<meta name="color-scheme" content="dark">
+<title>KLBF Launcher · Obsidian</title>
 <style>
 :root{
-  --bg:#0a0d12;--panel:#121821;--panel2:#18202b;--line:#263141;
-  --fg:#e8eef6;--muted:#8492a6;--dim:#5c6a7d;
-  --accent:#4da3ff;--accent2:#7c5cff;--green:#3ddc84;--red:#ff5c5c;
-  --yellow:#ffc857;--shadow:0 8px 32px rgba(0,0,0,.35);
+  --bg:#0a090f;--bg-2:#0e0c14;--bg-3:#12101a;
+  --panel:rgba(24,21,33,.86);--panel-solid:#181521;--panel-2:#1e1a29;--panel-3:#252031;
+  --line:rgba(178,158,255,.11);--line-2:rgba(178,158,255,.2);--line-3:rgba(178,158,255,.36);
+  --fg:#eeeaf7;--fg-2:#d8d2e8;--muted:#a79fba;--dim:#736b87;
+  --accent:#b49cff;--accent-2:#8b6cf5;--accent-3:#d8ccff;--accent-deep:#6d4fe0;
+  --accent-soft:rgba(180,156,255,.12);--accent-softer:rgba(180,156,255,.06);
+  --green:#7ee7b0;--green-soft:rgba(126,231,176,.12);
+  --red:#ff7b92;--red-soft:rgba(255,123,146,.12);
+  --yellow:#f5cd78;--yellow-soft:rgba(245,205,120,.12);
+  --cyan:#7ddcf5;--cyan-soft:rgba(125,220,245,.1);
+  --shadow:0 24px 60px rgba(0,0,0,.38);
+  --shadow-soft:0 10px 30px rgba(0,0,0,.22);
+  --r:18px;--r-sm:12px;--r-xs:9px;
+  --sans:"Segoe UI Variable Display",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"Cascadia Code",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:radial-gradient(1200px 600px at 15% -10%,#182338 0%,transparent 60%),var(--bg);
- color:var(--fg);font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-::selection{background:var(--accent);color:#00121f}
-button,input,select{font:inherit}
-.wrap{max-width:1400px;margin:auto;padding:22px 24px 40px}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--fg);font:14px/1.55 var(--sans);
+  background:
+    radial-gradient(1050px 700px at 82% -12%,rgba(109,79,224,.2),transparent 62%),
+    radial-gradient(820px 640px at -10% 104%,rgba(180,156,255,.09),transparent 60%),
+    linear-gradient(180deg,#100d17 0%,var(--bg) 46%,#09080d 100%);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(180,156,255,.026) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(180,156,255,.026) 1px,transparent 1px);
+  background-size:52px 52px;
+  mask-image:radial-gradient(ellipse at 55% -5%,#000 0%,transparent 70%);
+}
+::selection{background:var(--accent);color:#160f26}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+svg{display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2b2539;border:2px solid transparent;background-clip:padding-box;border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:#3a3150;background-clip:padding-box}
 
-/* TOPO */
-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
- background:linear-gradient(135deg,var(--accent),var(--accent2));font-weight:900;font-size:19px;
- box-shadow:0 4px 18px rgba(77,163,255,.28)}
-h1{font-size:20px;margin:0;letter-spacing:-.4px}
-.sub{color:var(--muted);font-size:12px;margin:2px 0 0}
+/* ---------- shell ---------- */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.rail{
+  position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px;
+  padding:22px 16px 18px;border-right:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(17,14,25,.94),rgba(11,10,17,.9));
+  backdrop-filter:blur(18px);
+}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 6px 18px;border-bottom:1px solid var(--line)}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;
+  font-weight:800;font-size:17px;letter-spacing:-.04em;color:#160f26;
+  background:linear-gradient(145deg,#d5c8ff,#9a7cff 55%,#7c5cff);
+  box-shadow:0 8px 24px rgba(124,92,255,.35),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.brand-copy{min-width:0}
+.brand-copy strong{display:block;font-size:14.5px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
+.brand-copy span{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:1px}
+.nav{display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto;padding-right:2px}
+.nav-label{font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:var(--dim);padding:0 10px;margin:4px 0 7px}
+.nav-btn{
+  position:relative;display:flex;align-items:center;gap:11px;width:100%;
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  padding:9px 11px;border-radius:10px;font-size:13px;font-weight:500;text-align:left;
+  transition:background .16s,color .16s,border-color .16s;
+}
+.nav-btn svg{width:17px;height:17px;flex:none;opacity:.8}
+.nav-btn:hover{background:rgba(180,156,255,.06);color:var(--fg-2)}
+.nav-btn.active{
+  color:var(--fg);background:linear-gradient(90deg,rgba(180,156,255,.14),rgba(180,156,255,.04));
+  border-color:rgba(180,156,255,.16);
+}
+.nav-btn.active::before{content:"";position:absolute;left:-16px;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.nav-btn.active svg{color:var(--accent);opacity:1}
+.nav-count{margin-left:auto;font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:20px;padding:1px 7px}
+.rail-foot{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.rail-device{display:flex;align-items:center;gap:9px;min-width:0;color:var(--muted);font-size:11px}
+.rail-device .dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--green);box-shadow:0 0 9px var(--green)}
+.rail-device span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail-build{display:flex;justify-content:space-between;gap:8px;font:10.5px var(--mono);color:var(--dim)}
+.rail-build b{color:var(--muted);font-weight:500}
+
+.shell{min-width:0;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:13px 26px;border-bottom:1px solid var(--line);
+  background:rgba(11,9,16,.72);backdrop-filter:blur(20px);
+}
+.crumb{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--dim)}
+.crumb b{color:var(--fg-2);font-weight:550}
+.crumb .sep{opacity:.5}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:30px;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.025);font-size:11.5px;color:var(--muted);
+  white-space:nowrap;
+}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:var(--dim)}
+.pill.ok{border-color:rgba(126,231,176,.26);color:var(--green);background:var(--green-soft)}
+.pill.ok .dot{background:var(--green);box-shadow:0 0 9px var(--green);animation:blink 2.4s infinite}
+.pill.warn{border-color:rgba(245,205,120,.26);color:var(--yellow);background:var(--yellow-soft)}
+.pill.warn .dot{background:var(--yellow)}
+.pill.err{border-color:rgba(255,123,146,.26);color:var(--red);background:var(--red-soft)}
+.pill.err .dot{background:var(--red)}
+.pill.mono{font-family:var(--mono);font-size:10.5px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.icon-btn{
+  display:grid;place-items:center;width:30px;height:30px;border-radius:9px;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.025);color:var(--muted);
+  transition:background .15s,color .15s,border-color .15s,transform .15s;
+}
+.icon-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--line-3)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:15px;height:15px}
+.save-state{font-size:10.5px;color:var(--dim);min-width:58px;text-align:right;transition:color .2s}
+.save-state.saving{color:var(--accent)}
+.save-state.saved{color:var(--green)}
+
+.content{width:100%;max-width:1320px;margin:0 auto;padding:26px;flex:1}
+.view{display:none;animation:fade .28s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.view-head h1{margin:0;font-size:23px;font-weight:620;letter-spacing:-.025em}
+.view-head p{margin:4px 0 0;color:var(--muted);font-size:12.5px;max-width:640px}
+.view-head .actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- primitives ---------- */
+.card{
+  position:relative;border:1px solid var(--line);border-radius:var(--r);
+  background:linear-gradient(158deg,rgba(30,26,41,.9),rgba(18,15,26,.92));
+  box-shadow:var(--shadow-soft);
+}
+.card.pad{padding:20px}
+.card-hover{transition:border-color .18s,transform .18s,box-shadow .18s}
+.card-hover:hover{border-color:var(--line-2);box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.card-head h2,.card-head h3{margin:0;font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+.card-head small{display:block;color:var(--dim);font-size:11px;font-weight:400;margin-top:2px}
+.card-head .actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.card-body{padding:18px 20px}
+.card-foot{padding:13px 20px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--dim);font-size:11px}
+.grid{display:grid;gap:16px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .spacer{flex:1}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:20px;
- background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:600}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
-.dot.live{background:var(--green);box-shadow:0 0 0 4px rgba(61,220,132,.13);animation:pulse 1.6s infinite}
-.dot.busy{background:var(--yellow);box-shadow:0 0 0 4px rgba(255,200,87,.13)}
-@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(61,220,132,0)}}
+.muted{color:var(--muted)}
+.dim{color:var(--dim)}
+.small{font-size:12px}
+.tiny{font-size:11px}
+.mono{font-family:var(--mono)}
+.hidden{display:none!important}
+.divider{height:1px;background:var(--line);margin:16px 0}
+.search{position:relative;flex:1;min-width:180px}
+.search input{width:100%;padding-left:32px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--dim);pointer-events:none}
 
-/* LAYOUT */
-.grid{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr) minmax(270px,340px);gap:16px}
-@media(max-width:1150px){.grid{grid-template-columns:1fr 1fr}.col3{grid-column:1/-1}}
-@media(max-width:720px){.grid{grid-template-columns:1fr}.wrap{padding:16px}}
-.card{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),var(--panel);
- border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
-.card+.card{margin-top:16px}
-.card h2{font-size:12px;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted);margin:0 0 14px}
-.hw{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)}
-.hw:last-child{border:0}.hw span:first-child{color:var(--muted)}.hw span:last-child{text-align:right;font-weight:600}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:36px;padding:0 15px;border-radius:10px;border:1px solid var(--line-2);
+  background:rgba(255,255,255,.03);color:var(--fg-2);font-size:12.5px;font-weight:550;
+  transition:background .16s,border-color .16s,color .16s,transform .12s,box-shadow .16s;
+  white-space:nowrap;
+}
+.btn svg{width:15px;height:15px}
+.btn:hover{background:rgba(180,156,255,.09);border-color:var(--line-3);color:var(--fg)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-primary{
+  border-color:transparent;color:#150e26;font-weight:650;
+  background:linear-gradient(135deg,#d3c5ff 0%,#a98aff 48%,#8563ff 100%);
+  box-shadow:0 8px 26px rgba(133,99,255,.32),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.btn-primary:hover{color:#150e26;background:linear-gradient(135deg,#e0d6ff,#b49cff 50%,#9271ff);box-shadow:0 10px 32px rgba(133,99,255,.42)}
+.btn-ghost{background:transparent}
+.btn-danger{color:var(--red);border-color:rgba(255,123,146,.28);background:var(--red-soft)}
+.btn-danger:hover{background:rgba(255,123,146,.18);border-color:rgba(255,123,146,.45);color:#ffa4b4}
+.btn-sm{height:29px;padding:0 10px;font-size:11.5px;border-radius:8px;gap:6px}
+.btn-sm svg{width:13px;height:13px}
+.btn-lg{height:52px;padding:0 24px;font-size:15px;border-radius:13px;gap:10px}
+.btn-lg svg{width:19px;height:19px}
+.btn-play{min-width:150px}
+.btn-play .kbd{font:10px var(--mono);opacity:.55;margin-left:4px}
+.btn-block{width:100%}
+.link{background:none;border:0;padding:0;color:var(--accent);font-size:11.5px;font-weight:550}
+.link:hover{text-decoration:underline}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;height:27px;padding:0 10px;border-radius:8px;
+  border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted);
+  font-size:11.5px;white-space:nowrap;
+}
+.chip b{color:var(--fg-2);font-weight:550}
+.chip.accent{border-color:rgba(180,156,255,.26);background:var(--accent-soft);color:var(--accent-3)}
+.chip .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.badge{
+  display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:5px;
+  font-size:9.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+  border:1px solid var(--line-2);background:var(--accent-soft);color:var(--accent);
+}
+.badge.green{border-color:rgba(126,231,176,.24);background:var(--green-soft);color:var(--green)}
+.badge.yellow{border-color:rgba(245,205,120,.24);background:var(--yellow-soft);color:var(--yellow)}
+.badge.red{border-color:rgba(255,123,146,.24);background:var(--red-soft);color:var(--red)}
+.badge.dim{border-color:var(--line);background:rgba(255,255,255,.03);color:var(--dim)}
+.badge.cyan{border-color:rgba(125,220,245,.22);background:var(--cyan-soft);color:var(--cyan)}
+.switch{position:relative;width:38px;height:21px;flex:none;display:inline-block}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.switch .track{position:absolute;inset:0;border-radius:20px;background:#2a2438;border:1px solid var(--line-2);transition:background .18s,border-color .18s}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:13px;height:13px;border-radius:50%;background:#8f87a3;transition:transform .18s,background .18s}
+.switch input:checked + .track{background:linear-gradient(135deg,var(--accent-2),#a98aff);border-color:transparent}
+.switch input:checked + .track::after{transform:translateX(17px);background:#fff}
+.switch input:disabled{cursor:not-allowed}
+.switch input:disabled + .track{opacity:.4}
+.toggle-row{
+  display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);
+}
+.toggle-row:last-child{border-bottom:0}
+.toggle-row .copy{flex:1;min-width:0}
+.toggle-row .copy strong{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:550}
+.toggle-row .copy small{display:block;color:var(--dim);font-size:11px;margin-top:2px;line-height:1.45}
+.toggle-row.off .copy{opacity:.55}
+.seg{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18);flex-wrap:wrap}
+.seg button{
+  border:1px solid transparent;background:transparent;color:var(--muted);height:27px;padding:0 10px;
+  border-radius:7px;font-size:11.5px;font-weight:500;transition:background .15s,color .15s,border-color .15s;
+}
+.seg button:hover{color:var(--fg-2);background:rgba(255,255,255,.04)}
+.seg button.active{background:var(--accent-soft);border-color:rgba(180,156,255,.3);color:var(--accent-3)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:11px;font-weight:550;color:var(--muted)}
+.field small{font-size:10.5px;color:var(--dim)}
+input[type=text],input[type=number],select,textarea{
+  width:100%;height:35px;padding:0 11px;border-radius:9px;border:1px solid var(--line-2);
+  background:rgba(0,0,0,.22);color:var(--fg);font-size:12.5px;outline:none;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+textarea{height:auto;min-height:74px;padding:9px 11px;resize:vertical;font-family:var(--mono);font-size:11.5px;line-height:1.6}
+input:hover,select:hover,textarea:hover{border-color:var(--line-3)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(139,108,245,.12);background:rgba(0,0,0,.3)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+.help{display:flex;gap:8px;align-items:flex-start;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--accent-softer);color:var(--muted);font-size:11.5px;line-height:1.5}
+.help svg{width:14px;height:14px;flex:none;margin-top:1px;color:var(--accent)}
+.help.warn{border-color:rgba(245,205,120,.18);background:var(--yellow-soft);color:#d9c79c}
+.help.warn svg{color:var(--yellow)}
+.help.danger{border-color:rgba(255,123,146,.18);background:var(--red-soft);color:#e0a7b2}
+.help.danger svg{color:var(--red)}
+.empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  padding:34px 20px;color:var(--dim);text-align:center;font-size:12px;
+}
+.empty svg{width:26px;height:26px;opacity:.45}
+.empty b{color:var(--muted);font-weight:550;font-size:12.5px}
+.kbd{font:10.5px var(--mono);color:var(--muted);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:rgba(255,255,255,.03)}
+.code{
+  font:11px/1.7 var(--mono);color:#cfc7e4;background:rgba(0,0,0,.3);border:1px solid var(--line);
+  border-radius:10px;padding:12px 14px;overflow:auto;white-space:pre-wrap;word-break:break-word;
+}
+.code .sw{color:var(--accent-3)}
+.code .val{color:var(--cyan)}
+.code .game{color:var(--green)}
+.skeleton{position:relative;overflow:hidden;background:rgba(255,255,255,.045);border-radius:6px;color:transparent!important}
+.skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);animation:shimmer 1.4s infinite}
+@keyframes shimmer{100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* ---------- hero ---------- */
+.hero{
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);gap:0;
+  overflow:hidden;margin-bottom:16px;border-color:rgba(180,156,255,.16);
+  background:
+    radial-gradient(800px 420px at 12% -20%,rgba(133,99,255,.2),transparent 60%),
+    radial-gradient(500px 380px at 95% 120%,rgba(180,156,255,.08),transparent 60%),
+    linear-gradient(158deg,rgba(32,27,46,.95),rgba(16,13,23,.96));
+  box-shadow:0 30px 80px rgba(0,0,0,.34);
+}
+.hero-main{padding:30px 32px 28px;display:flex;flex-direction:column;min-width:0}
+.hero-eyebrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:15px}
+.hero-eyebrow .live{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-weight:550}
+.hero-eyebrow .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.hero h1{margin:0 0 9px;font-size:clamp(28px,3.4vw,42px);line-height:1.08;font-weight:640;letter-spacing:-.04em;max-width:620px}
+.hero h1 em{font-style:normal;background:linear-gradient(105deg,#e3d9ff,#b49cff 52%,#8b6cf5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{margin:0 0 22px;color:var(--muted);font-size:12.5px;max-width:560px;line-height:1.6}
+.hero-sub b{color:var(--fg-2);font-weight:550}
+.hero-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:22px}
+.hero-actions .spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(21,14,38,.28);border-top-color:#150e26;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.hero-chips .chip{height:25px;font-size:10.5px;background:rgba(255,255,255,.02)}
+.hero-side{
+  position:relative;border-left:1px solid var(--line);padding:24px 26px;
+  display:flex;flex-direction:column;gap:15px;justify-content:space-between;
+  background:linear-gradient(180deg,rgba(10,8,15,.18),rgba(10,8,15,.34));
+  min-width:0;
+}
+.orb-row{display:flex;align-items:center;gap:16px}
+.orb{
+  --pct:0;position:relative;width:96px;height:96px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(var(--accent) calc(var(--pct)*1%),rgba(180,156,255,.1) 0);
+  transition:background .5s;
+}
+.orb::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#15111f;border:1px solid var(--line)}
+.orb-inner{position:relative;z-index:1;text-align:center;line-height:1.05}
+.orb-inner b{display:block;font:600 25px/1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.orb-inner span{display:block;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:3px}
+.orb-copy{min-width:0}
+.orb-copy .state{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;margin-bottom:4px}
+.orb-copy .state .dot{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.orb-copy.running .state{color:var(--green)}
+.orb-copy.running .state .dot{background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 2s infinite}
+.orb-copy .sub{font-size:11px;color:var(--dim);line-height:1.5}
+.orb-copy .sub b{color:var(--muted);font-weight:550;font-variant-numeric:tabular-nums}
+.chart-wrap{position:relative;height:78px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.16);overflow:hidden}
+#fps-chart{width:100%;height:100%;display:block}
+.chart-tag{position:absolute;left:9px;top:7px;font:9px var(--mono);letter-spacing:.08em;color:var(--dim);text-transform:uppercase;pointer-events:none}
+.live-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{min-width:0}
+.metric .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:9.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.metric .top b{font:10px var(--mono);color:var(--muted);letter-spacing:0;text-transform:none;font-weight:500;white-space:nowrap}
+.metric .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
+.metric .bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width .5s}
+.metric.vram .bar i{background:linear-gradient(90deg,#8b6cf5,#d8ccff)}
+.metric.ram .bar i{background:linear-gradient(90deg,#5ab8d8,#7ddcf5)}
+.metric.shared .bar i{background:linear-gradient(90deg,#c9a552,#f5cd78)}
 
-/* PERFIS */
-.profile{display:block;width:100%;text-align:left;cursor:pointer;background:var(--panel2);
- border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:9px;color:var(--fg);transition:.16s}
-.profile:hover{border-color:var(--accent);transform:translateY(-1px)}
-.profile.on{border-color:var(--green);background:linear-gradient(90deg,rgba(61,220,132,.10),var(--panel2))}
-.profile .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.profile b{font-size:13px}.profile small{color:var(--muted);font-size:11px}
-.tag{font-size:9px;letter-spacing:.7px;padding:3px 7px;border-radius:20px;background:#238636;color:#fff;font-weight:800}
-.tag.alt{background:#6e40c9}.tag.warn{background:#9e6a03}
-.pstats{display:flex;gap:12px;margin-top:9px;font-size:11px;color:var(--muted)}
-.pstats b{color:var(--fg);font-size:13px}
+/* ---------- home lower ---------- */
+.home-lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:16px;margin-bottom:16px}
+.check-list{display:flex;flex-direction:column}
+.check-item{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+.check-item:last-child{border-bottom:0}
+.check-item .mark{width:18px;height:18px;border-radius:50%;flex:none;display:grid;place-items:center;margin-top:1px;border:1px solid var(--line-2);color:var(--dim);font-size:10px;font-weight:700}
+.check-item.ok .mark{background:var(--green-soft);border-color:rgba(126,231,176,.3);color:var(--green)}
+.check-item.bad .mark{background:var(--red-soft);border-color:rgba(255,123,146,.3);color:var(--red)}
+.check-item .txt{min-width:0;flex:1}
+.check-item .txt strong{display:block;font-weight:550;font-size:12px}
+.check-item .txt small{display:block;color:var(--dim);font-size:10.5px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.warn-list{display:flex;flex-direction:column;gap:6px;margin-top:11px}
+.warn-item{display:flex;gap:8px;font-size:11px;line-height:1.45;color:#d9c79c;background:var(--yellow-soft);border:1px solid rgba(245,205,120,.15);border-radius:8px;padding:8px 10px}
+.warn-item svg{width:13px;height:13px;flex:none;margin-top:1px;color:var(--yellow)}
+.console{
+  height:236px;overflow:auto;padding:12px 14px;border-radius:0 0 var(--r) var(--r);
+  background:rgba(0,0,0,.3);font:10.5px/1.65 var(--mono);color:#a9a1bc;
+  scroll-behavior:smooth;
+}
+.console.bare{border-radius:10px;border:1px solid var(--line);height:280px}
+.log-line{display:flex;gap:9px;white-space:pre-wrap;word-break:break-word;padding:1px 0}
+.log-line::before{content:"›";color:#4b4360;flex:none}
+.log-line.err{color:#ff9aaa}
+.log-line.warn{color:#e3c98e}
+.log-line.ok{color:#9fb3d8}
+.log-line.head{color:var(--accent-3)}
+.console .empty{padding:30px 10px}
+.console-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid var(--line);color:var(--dim);font-size:10px}
+.console-foot .live{display:inline-flex;align-items:center;gap:6px}
+.console-foot .live i{width:5px;height:5px;border-radius:50%;background:var(--dim)}
+.console-foot .live.on i{background:var(--green);box-shadow:0 0 6px var(--green)}
 
-/* FORM */
-.field{margin-bottom:12px}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
-select{width:100%;background:var(--panel2);color:var(--fg);border:1px solid var(--line);
- border-radius:8px;padding:9px 10px;outline:none}
-select:focus{border-color:var(--accent)}
-.switch{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font-size:12px}
-.switch input{appearance:none;width:38px;height:21px;border-radius:20px;background:#334052;
- position:relative;cursor:pointer;transition:.2s;border:1px solid var(--line)}
-.switch input:checked{background:var(--green)}
-.switch input:after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;
- background:#fff;top:2px;left:2px;transition:.2s}
-.switch input:checked:after{left:19px}
+/* ---------- cards/results ---------- */
+.result-list{display:flex;flex-direction:column}
+.result-row{
+  display:grid;grid-template-columns:minmax(0,1.2fr) repeat(4,minmax(52px,.55fr)) minmax(0,.8fr) 28px;
+  align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--line);
+  transition:background .15s;
+}
+.result-row:last-child{border-bottom:0}
+.result-row:hover{background:rgba(180,156,255,.035)}
+.result-head{padding:9px 20px;border-bottom:1px solid var(--line);color:var(--dim);font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;background:rgba(0,0,0,.12)}
+.result-head:hover{background:rgba(0,0,0,.12)}
+.result-name{min-width:0}
+.result-name strong{display:block;font-size:12px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.result-name small{display:block;color:var(--dim);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.result-num{font:12px var(--mono);font-variant-numeric:tabular-nums;color:var(--fg-2);text-align:right}
+.result-num small{display:block;font-size:9px;color:var(--dim);font-family:var(--sans);margin-top:1px}
+.result-num.hi{color:var(--accent-3)}
+.result-actions{display:flex;justify-content:flex-end}
+.mini-badge{font-size:9px;padding:2px 6px;border-radius:5px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
 
-/* FLAGS */
-.flag{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.flag:last-child{border:0}
-.flag input{margin-top:3px;accent-color:var(--accent);width:15px;height:15px;flex:none}
-.flag .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent);font-size:11px}
-.flag .d{color:var(--muted);font-size:11px;margin-top:2px}
-.risk{font-size:9px;padding:1px 6px;border-radius:4px;margin-left:5px;font-weight:700}
-.risk.safe{background:#163a27;color:var(--green)}
-.risk.exp{background:#3a2e12;color:var(--yellow)}
-.risk.bad{background:#3d1c1c;color:var(--red)}
-.risk.geral{background:#1b2735;color:var(--muted)}
+/* ---------- choices ---------- */
+.choice-grid{display:grid;gap:9px}
+.choice-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choice-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.choice{
+  position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;
+  padding:12px 13px;border-radius:11px;border:1px solid var(--line);
+  background:rgba(255,255,255,.018);transition:background .16s,border-color .16s,transform .12s;
+  min-width:0;
+}
+.choice:hover{background:rgba(180,156,255,.055);border-color:var(--line-2)}
+.choice:active{transform:translateY(1px)}
+.choice.active{border-color:rgba(180,156,255,.42);background:linear-gradient(150deg,rgba(180,156,255,.14),rgba(180,156,255,.045));box-shadow:inset 0 0 0 1px rgba(180,156,255,.06)}
+.choice.active::after{content:"";position:absolute;top:11px;right:11px;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px var(--accent)}
+.choice:disabled{opacity:.42;cursor:not-allowed}
+.choice .ctop{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-right:12px}
+.choice .ctop strong{font-size:12.5px;font-weight:600;letter-spacing:-.01em}
+.choice .cdesc{font-size:10.5px;color:var(--dim);line-height:1.45}
+.choice .cfoot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px}
+.choice .ctag{font:9.5px var(--mono);color:var(--muted);background:rgba(255,255,255,.04);border-radius:4px;padding:1px 5px}
+.choice.native-highlight{border-color:rgba(180,156,255,.24)}
+.choice-grid.editions{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
+.edition-card{padding:16px 16px 14px;gap:4px}
+.edition-card .ctop strong{font-size:14.5px}
+.edition-card .edition-version{font:10px var(--mono);color:var(--accent);letter-spacing:.02em}
+.edition-card .meter{display:flex;gap:3px;margin-top:8px}
+.edition-card .meter i{height:3px;border-radius:2px;flex:1;background:rgba(255,255,255,.07)}
+.edition-card .meter i.on{background:linear-gradient(90deg,var(--accent-2),var(--accent))}
 
-/* BOTOES */
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
-.btn{border:0;border-radius:9px;padding:12px;font-weight:800;cursor:pointer;transition:.15s;color:#051018}
-.btn.play{background:linear-gradient(135deg,var(--green),#25b96b);grid-column:1/-1;font-size:15px}
-.btn.bench{background:var(--accent)}.btn.stop{background:var(--red);color:#fff}
-.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
-.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.danger{background:linear-gradient(90deg,rgba(255,92,92,.10),transparent);border:1px solid rgba(255,92,92,.3);
- border-radius:9px;padding:10px;font-size:11px;color:#ffb3b3;margin-top:10px;display:none}
-.danger.show{display:block}
+.res-group{margin-bottom:13px}
+.res-group:last-child{margin-bottom:0}
+.res-group .ghead{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.res-group .ghead::after{content:"";height:1px;flex:1;background:var(--line)}
+.res-grid{display:flex;gap:6px;flex-wrap:wrap}
+.res-btn{
+  position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;
+  padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.018);
+  transition:background .15s,border-color .15s;min-width:92px;
+}
+.res-btn:hover{background:rgba(180,156,255,.05);border-color:var(--line-2)}
+.res-btn:disabled{opacity:.35;cursor:not-allowed;background:rgba(255,255,255,.012);border-color:var(--line)}
+.res-btn:disabled:hover{background:rgba(255,255,255,.012);border-color:var(--line)}
+.res-btn.active{background:var(--accent-soft);border-color:rgba(180,156,255,.4)}
+.res-btn b{font-size:11.5px;font-weight:550;color:var(--fg-2)}
+.res-btn span{font:9px var(--mono);color:var(--dim);letter-spacing:.01em}
+.res-btn.active b{color:var(--accent-3)}
+.res-btn .nat{position:absolute;top:5px;right:6px;width:4px;height:4px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.upscaler-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.upscaler-card{min-height:116px;justify-content:space-between}
+.upscaler-card .glyph{display:flex;align-items:center;gap:8px}
+.upscaler-card .glyph i{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:10px;font-weight:700;font-style:normal;background:rgba(180,156,255,.1);color:var(--accent);border:1px solid rgba(180,156,255,.16)}
+.upscaler-card .glyph i.nvidia{background:rgba(118,185,0,.1);color:#a6d84a;border-color:rgba(118,185,0,.2)}
+.upscaler-card .glyph i.intel{background:rgba(0,113,197,.12);color:#7dc4ff;border-color:rgba(0,113,197,.24)}
+.upscaler-card .glyph i.amd{background:rgba(237,28,36,.1);color:#ff8d91;border-color:rgba(237,28,36,.2)}
+.quality-row{display:flex;gap:6px;flex-wrap:wrap}
+.quality-btn{
+  display:flex;flex-direction:column;gap:1px;align-items:flex-start;padding:7px 11px;border-radius:8px;
+  border:1px solid var(--line);background:rgba(255,255,255,.018);min-width:86px;
+}
+.quality-btn b{font-size:11.5px;font-weight:550;color:var(--fg-2)}
+.quality-btn span{font-size:9.5px;color:var(--dim)}
+.quality-btn:hover{border-color:var(--line-2);background:rgba(180,156,255,.05)}
+.quality-btn.active{border-color:rgba(180,156,255,.4);background:var(--accent-soft)}
+.quality-btn.active b{color:var(--accent-3)}
 
-/* METRICAS */
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
-.metric{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
-.metric b{display:block;font-size:21px;font-variant-numeric:tabular-nums;line-height:1.2}
-.metric span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
-canvas{width:100%;height:96px;display:block;background:#080c12;border:1px solid var(--line);border-radius:9px}
+.render-preview{display:flex;flex-direction:column;gap:6px;padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.16)}
+.render-preview .big{font:600 18px/1 var(--mono);letter-spacing:-.03em;color:var(--accent-3);font-variant-numeric:tabular-nums}
+.render-preview .lbl{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}
+.render-preview .track{height:4px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:3px}
+.render-preview .track i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));border-radius:4px}
 
-/* CONSOLE */
-.console{height:250px;overflow:auto;background:#05080d;border:1px solid var(--line);border-radius:9px;
- padding:10px;font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#91a3b8}
-.console div{white-space:pre-wrap;word-break:break-word}
-.console .err{color:var(--red)}.console .warn{color:var(--yellow)}
-.console .info{color:#6f849c}
+/* ---------- performance ---------- */
+.profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.profile-card{padding:14px;min-height:104px}
+.profile-card .profile-tag{position:absolute;top:10px;right:10px;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);opacity:.8}
+.profile-card .pname{font-size:13px;font-weight:600}
+.profile-card .pdesc{font-size:10.5px;color:var(--dim);line-height:1.45;margin-top:2px}
+.profile-card .pflags{font:9px var(--mono);color:var(--muted);margin-top:auto;padding-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flag-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.flag-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.015)}
+.flag-item .copy{flex:1;min-width:0}
+.flag-item .copy strong{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:550;flex-wrap:wrap}
+.flag-item .copy small{display:block;color:var(--dim);font-size:10px;line-height:1.4;margin-top:2px}
+.flag-item .copy code{font:9.5px var(--mono);color:var(--muted);display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flag-item.empty-state{grid-column:1/-1;justify-content:center;border-style:dashed;color:var(--dim);font-size:11.5px;padding:16px}
+.exp-list{display:flex;flex-direction:column}
+.exp-item{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.exp-item:last-child{border-bottom:0}
+.exp-item .copy{flex:1;min-width:0}
+.exp-item .copy strong{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:550;flex-wrap:wrap}
+.exp-item .copy small{display:block;color:var(--dim);font-size:10.5px;line-height:1.45;margin-top:2px}
+.exp-item code{font:9.5px var(--mono);color:var(--muted);background:rgba(255,255,255,.03);border-radius:4px;padding:1px 5px}
+.switch-inline{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
+.cmd-card{background:rgba(0,0,0,.24)}
 
-/* TABELA */
-table{width:100%;border-collapse:collapse;font-size:11px}
-th,td{text-align:left;padding:6px 7px;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-weight:600}.num{text-align:right;font-variant-numeric:tabular-nums}
-.best{color:var(--green);font-weight:800}
+/* ---------- bench ---------- */
+.bench-ready{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.14)}
+.bench-ready .ring{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--green-soft);color:var(--green);border:1px solid rgba(126,231,176,.28)}
+.bench-ready.bad .ring{background:var(--yellow-soft);color:var(--yellow);border-color:rgba(245,205,120,.24)}
+.bench-ready .ring svg{width:16px;height:16px}
+.bench-ready .txt{min-width:0}
+.bench-ready .txt strong{display:block;font-size:12px;font-weight:550}
+.bench-ready .txt small{display:block;color:var(--dim);font-size:10.5px;margin-top:1px}
+.bench-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bench-stat{padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.015)}
+.bench-stat b{display:block;font:600 18px/1.2 var(--mono);letter-spacing:-.03em;color:var(--fg);font-variant-numeric:tabular-nums}
+.bench-stat span{display:block;font-size:9.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
 
-/* OUTPUT */
-pre{background:#05080d;border:1px solid var(--line);border-radius:9px;padding:12px;
- font:11px/1.6 ui-monospace,Menlo,monospace;color:#a5d6ff;white-space:pre-wrap;word-break:break-word;
- max-height:150px;overflow:auto;margin:0}
-.toast{position:fixed;bottom:22px;right:22px;background:var(--green);color:#001a0d;font-weight:800;
- padding:11px 18px;border-radius:9px;transform:translateY(80px);opacity:0;transition:.25s;z-index:50}
-.toast.show{transform:none;opacity:1}
-.note{font-size:11px;color:var(--muted);margin-top:9px}
-code{font-family:ui-monospace,Menlo,monospace;background:#05080d;padding:1px 5px;border-radius:4px;font-size:11px}
+/* ---------- logs/system ---------- */
+.log-toggle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.log-toggle{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.015)}
+.log-toggle .copy{flex:1;min-width:0}
+.log-toggle .copy strong{display:block;font-size:12px;font-weight:550}
+.log-toggle .copy small{display:block;color:var(--dim);font-size:10.5px;margin-top:1px}
+.session-group{padding:13px 0;border-bottom:1px solid var(--line)}
+.session-group:last-child{border-bottom:0}
+.session-group .ghead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.session-group .ghead strong{font-size:11.5px;font-weight:550}
+.session-group .ghead .badge{height:17px}
+.session-row{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:7px;font-size:11px;color:var(--muted);transition:background .15s}
+.session-row:hover{background:rgba(180,156,255,.05)}
+.session-row svg{width:12px;height:12px;color:var(--dim);flex:none}
+.session-row .name{flex:1;min-width:0;font-family:var(--mono);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.session-row .meta{font-size:9.5px;color:var(--dim);white-space:nowrap}
+.session-row a{font-size:10.5px;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.fact{padding:11px 13px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.015);min-width:0}
+.fact span{display:block;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:3px}
+.fact b{display:block;font-size:12px;font-weight:550;color:var(--fg-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fact small{display:block;font-size:10px;color:var(--dim);margin-top:1px}
+.component-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line);font-size:11.5px}
+.component-row:last-child{border-bottom:0}
+.component-row .dot{width:6px;height:6px;border-radius:50%;background:var(--red)}
+.component-row.ok .dot{background:var(--green);box-shadow:0 0 6px var(--green)}
+.component-row .name{flex:1}
+.component-row .state{font-size:10px;color:var(--dim)}
+.path-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:10.5px}
+.path-row:last-child{border-bottom:0}
+.path-row .k{width:82px;flex:none;color:var(--dim)}
+.path-row code{flex:1;min-width:0;font:10px var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.path-row button{flex:none}
+
+/* ---------- toasts/loading ---------- */
+.toasts{position:fixed;bottom:20px;right:20px;z-index:100;display:flex;flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px))}
+.toast{
+  display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:11px;
+  border:1px solid var(--line-2);background:rgba(28,24,38,.97);box-shadow:var(--shadow);
+  font-size:12px;color:var(--fg-2);animation:toast-in .2s ease;
+}
+.toast .ico{width:16px;height:16px;flex:none;margin-top:1px;color:var(--accent)}
+.toast.ok{border-color:rgba(126,231,176,.28)}
+.toast.ok .ico{color:var(--green)}
+.toast.err{border-color:rgba(255,123,146,.3)}
+.toast.err .ico{color:var(--red)}
+.toast.warn{border-color:rgba(245,205,120,.3)}
+.toast.warn .ico{color:var(--yellow)}
+.toast .txt{flex:1;line-height:1.45}
+.toast .close{background:none;border:0;color:var(--dim);padding:0;line-height:1}
+.toast .close:hover{color:var(--fg)}
+@keyframes toast-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.boot{
+  position:fixed;inset:0;z-index:200;display:grid;place-items:center;
+  background:radial-gradient(600px 400px at 50% 40%,rgba(109,79,224,.14),transparent),#0a090f;
+  transition:opacity .35s,visibility .35s;
+}
+.boot.gone{opacity:0;visibility:hidden}
+.boot-inner{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.boot .brand-mark{width:54px;height:54px;font-size:23px;border-radius:16px;animation:boot-pulse 1.6s ease-in-out infinite}
+@keyframes boot-pulse{0%,100%{box-shadow:0 8px 24px rgba(124,92,255,.25)}50%{box-shadow:0 8px 40px rgba(124,92,255,.55)}}
+.boot-inner strong{font-size:14px;font-weight:550;letter-spacing:-.01em}
+.boot-inner span{font:10.5px var(--mono);color:var(--dim)}
+.boot-bar{width:180px;height:2px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
+.boot-bar i{display:block;height:100%;width:40%;border-radius:2px;background:linear-gradient(90deg,var(--accent-2),var(--accent));animation:boot-slide 1.2s ease-in-out infinite}
+@keyframes boot-slide{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .hero{grid-template-columns:1fr}
+  .hero-side{border-left:0;border-top:1px solid var(--line)}
+  .home-lower{grid-template-columns:1fr}
+  .upscaler-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:980px){
+  .app{grid-template-columns:1fr}
+  .rail{position:sticky;top:0;z-index:30;height:auto;flex-direction:row;align-items:center;gap:12px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .brand{padding:0 12px 0 0;border-bottom:0;border-right:1px solid var(--line);flex:none}
+  .brand-mark{width:32px;height:32px;font-size:14px;border-radius:9px}
+  .brand-copy span{display:none}
+  .nav{flex-direction:row;gap:2px;overflow:visible;flex:1;min-width:max-content}
+  .nav-label{display:none}
+  .nav-btn{width:auto;padding:7px 9px;font-size:11.5px;white-space:nowrap}
+  .nav-btn.active::before{display:none}
+  .nav-btn svg{width:14px;height:14px}
+  .nav-count{display:none}
+  .rail-foot{display:none}
+  .topbar{position:static;padding:11px 16px}
+  .crumb{display:none}
+  .content{padding:16px}
+  .top-actions .pill.mono{display:none}
+}
+@media (max-width:760px){
+  .grid.two,.grid.three,.grid.four{grid-template-columns:1fr}
+  .hero-main{padding:22px 20px}
+  .hero-side{padding:18px 20px}
+  .choice-grid.three,.upscaler-grid,.profile-grid,.flag-list,.log-toggle-grid{grid-template-columns:1fr}
+  .choice-grid.two{grid-template-columns:1fr}
+  .result-row{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(48px,.55fr)) minmax(0,.8fr) 28px;padding:10px 14px}
+  .result-row .col-freeze,.result-head .col-freeze{display:none}
+  .facts{grid-template-columns:1fr}
+  .bench-summary{grid-template-columns:repeat(2,1fr)}
+  .top-actions .pill{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+  .save-state{display:none}
+}
+@media (max-width:520px){
+  .content{padding:12px}
+  .hero-actions .btn-lg{flex:1;min-width:120px}
+  .hero-actions .btn-ghost{flex:1}
+  .res-btn{min-width:calc(50% - 3px)}
+  .result-row{grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(44px,.5fr)) minmax(0,.8fr) 24px}
+  .result-row .col-shown,.result-head .col-shown{display:none}
+  .live-metrics{grid-template-columns:1fr}
+  .orb{width:78px;height:78px}
+  .orb-inner b{font-size:20px}
+}
+
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div class="logo">G6</div>
-  <div><h1>KLBF Launcher</h1><p class="sub">GTA VI · RX 7600 8 GB · perfis medidos</p></div>
-  <div class="spacer"></div>
-  <div class="pill"><span class="dot" id="dot"></span><span id="stateText">Desligado</span></div>
-</header>
-
-<div class="grid">
-  <!-- COLUNA 1 -->
-  <div class="col1">
-    <div class="card">
-      <h2>Perfil</h2>
-      <div id="profiles"></div>
+<div class="boot" id="boot">
+  <div class="boot-inner">
+    <div class="brand-mark">K</div>
+    <div>
+      <strong>KLBF Lab Launcher</strong>
+      <span id="boot-status">abrindo o painel…</span>
     </div>
-    <div class="card">
-      <h2>Execução</h2>
-      <div class="field"><label>Console / perfil de render</label>
-        <select id="preset"><option value="S">Series S · 720p → 1080p FSR 3.1</option>
-        <option value="X">Series X · 1080p → 4K FSR 4</option></select>
-        <p class="note">S = mais leve (recomendado para RX 7600 8 GB). X = mais qualidade, exige mais GPU/RAM. A escolha fica salva e é usada no próximo start.</p></div>
-      <div class="field"><label>Modo de tela</label>
-        <select id="display"><option value="window">Janela</option>
-        <option value="borderless">Tela cheia sem borda (borderless)</option></select>
-        <p class="note">Tela cheia exclusiva não é suportada pelo runtime KLBF Lab; borderless ocupa a tela toda.</p></div>
-      <div class="switch"><span>Frame generation x2</span><input type="checkbox" id="fg" checked></div>
-      <div class="actions">
-        <button class="btn play" id="play">▶ Jogar</button>
-        <button class="btn bench" id="bench">⏱ Benchmark 5 min</button>
-        <button class="btn stop" id="stop" disabled>■ Parar</button>
-      </div>
-      <div class="danger" id="danger">Jogo rodando. Pare antes de iniciar outro.</div>
-    </div>
-    <div class="card">
-      <h2>Máquina</h2>
-      <div class="hw"><span>GPU</span><span id="gpu">…</span></div>
-      <div class="hw"><span>CPU</span><span id="cpu">…</span></div>
-      <div class="hw"><span>RAM</span><span id="ram">…</span></div>
-    </div>
-    <div class="card">
-      <h2>Logs (salvar quando ligado)</h2>
-      <div class="switch"><span>Somente erros</span><input type="checkbox" data-log="errors"></div>
-      <div class="switch"><span>Eventos importantes</span><input type="checkbox" data-log="events"></div>
-      <div class="switch"><span>Métricas (RAM/VRAM/CPU/GPU)</span><input type="checkbox" data-log="metrics"></div>
-      <div class="switch"><span>Geral (tudo)</span><input type="checkbox" data-log="general"></div>
-      <p class="note">Cada tipo vai para <code>logs/&lt;tipo&gt;/</code>, um arquivo por sessão. Desligados não gravam nada.</p>
-      <div id="logSessions"></div>
-    </div>
-  </div>
-
-  <!-- COLUNA 2 -->
-  <div class="col2">
-    <div class="card">
-      <h2>Sessão ao vivo</h2>
-      <div class="metrics">
-        <div class="metric"><b id="mFps">—</b><span>FPS real</span></div>
-        <div class="metric"><b id="mDraws">—</b><span>Draws/frame</span></div>
-        <div class="metric"><b id="mShown">—</b><span>Exibidos (FG)</span></div>
-      </div>
-      <canvas id="chart" width="600" height="96"></canvas>
-      <h2 style="margin-top:18px">Log do jogo</h2>
-      <div class="console" id="console"><div class="info">Pronto. Inicie uma sessão.</div></div>
-    </div>
-    <div class="card">
-      <h2>Resultados medidos · 5 min · mesma cena</h2>
-      <div style="overflow:auto"><table id="results">
-        <thead><tr><th>Config</th><th class="num">Base</th><th class="num">Exibidos</th><th class="num">Freezes</th></tr></thead>
-        <tbody></tbody></table></div>
-    </div>
-  </div>
-
-  <!-- COLUNA 3 -->
-  <div class="col3">
-    <div class="card">
-      <h2>Launch options</h2>
-      <pre id="out"></pre>
-      <div class="actions" style="grid-template-columns:1fr 1fr">
-        <button class="btn ghost" id="copy">Copiar</button>
-        <button class="btn ghost" id="reset">Restaurar</button>
-      </div>
-      <p class="note">Cole em <code>Settings → Experimental → Add launch options</code> se preferir o launcher original.</p>
-    </div>
-    <div class="card">
-      <h2>Flags</h2>
-      <div id="flags"></div>
-    </div>
+    <div class="boot-bar"><i></i></div>
   </div>
 </div>
 
-<div class="toast" id="toast">Copiado</div>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-mark">K</div>
+      <div class="brand-copy"><strong>KLBF Lab</strong><span>Launcher</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <span class="nav-label">Painel</span>
+      <button class="nav-btn active" data-view="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        Início
+      </button>
+      <button class="nav-btn" data-view="game">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 12h2M8 11v2M15.5 12h.01M17.5 10.5h.01"/></svg>
+        Jogo
+      </button>
+      <button class="nav-btn" data-view="video">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Vídeo
+      </button>
+      <button class="nav-btn" data-view="upscaling">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 4.9L19 9.8l-4.3 2.5L13 18l-1.7-5.7L7 9.8l4.1-1.9z"/><path d="m5 16 .8 2.2L8 19l-2.2.8L5 22l-.8-2.2L2 19l2.2-.8z"/></svg>
+        Upscaling
+      </button>
+      <span class="nav-label">Ajustes</span>
+      <button class="nav-btn" data-view="performance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 9-9"/><path d="m12 12 4.5-2.5"/><path d="M3 12h2M12 3v2"/></svg>
+        Desempenho
+      </button>
+      <button class="nav-btn" data-view="bench">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        Benchmark
+        <span class="nav-count" id="bench-count">0</span>
+      </button>
+      <button class="nav-btn" data-view="logs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3M12 15h6"/></svg>
+        Logs
+      </button>
+      <button class="nav-btn" data-view="system">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M18 6h2M4 12h3M12 12h8M4 18h11M20 18h0"/><circle cx="15.5" cy="6" r="2"/><circle cx="9.5" cy="12" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>
+        Sistema
+      </button>
+    </nav>
+    <div class="rail-foot">
+      <div class="rail-device"><span class="dot"></span><span id="rail-gpu">Detectando hardware…</span></div>
+      <div class="rail-build"><span id="rail-runtime">KLBF —</span><b>Obsidian UI</b></div>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="crumb">KLBF Lab <span class="sep">/</span> <b id="view-title">Início</b></div>
+      <div class="top-actions">
+        <span class="save-state" id="save-state">Salvo</span>
+        <span class="pill" id="status-pill"><span class="dot"></span> Pronto</span>
+        <span class="pill mono" id="hw-pill">—</span>
+        <button class="icon-btn" data-action="refresh" title="Atualizar estado">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- ============ INÍCIO ============ -->
+      <section class="view active" id="view-home" data-title="Início">
+        <div class="hero">
+          <div class="hero-main">
+            <div class="hero-eyebrow">
+              <span class="live hidden" id="hero-live">Sessão ativa</span>
+              <span id="hero-game-label">Localizando build…</span>
+              <button class="link" data-view="game">Trocar build</button>
+            </div>
+            <h1>Seu GTA VI, <em>do seu jeito</em>.</h1>
+            <p class="hero-sub" id="hero-sub">Carregando configurações e detectando o hardware…</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-lg btn-play" id="play-btn" data-action="launch" data-mode="play">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+                Jogar <span class="kbd">Enter</span>
+              </button>
+              <button class="btn btn-ghost btn-lg" data-action="launch" data-mode="bench">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                Benchmark
+              </button>
+              <button class="btn btn-danger btn-lg hidden" id="stop-btn" data-action="stop">
+                <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                Encerrar
+              </button>
+            </div>
+            <div class="hero-chips" id="hero-chips"></div>
+          </div>
+          <div class="hero-side">
+            <div class="orb-row">
+              <div class="orb" id="orb">
+                <div class="orb-inner"><b id="orb-fps">—</b><span>FPS</span></div>
+              </div>
+              <div class="orb-copy" id="orb-copy">
+                <div class="state"><span class="dot"></span><span id="session-state">Em espera</span></div>
+                <div class="sub" id="session-sub">Nenhuma sessão ativa.</div>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <span class="chart-tag">FPS em tempo real</span>
+              <canvas id="fps-chart"></canvas>
+            </div>
+            <div class="live-metrics">
+              <div class="metric vram">
+                <div class="top"><span>VRAM</span><b id="vram-val">—</b></div>
+                <div class="bar"><i id="vram-bar"></i></div>
+              </div>
+              <div class="metric ram">
+                <div class="top"><span>RAM proc.</span><b id="ram-val">—</b></div>
+                <div class="bar"><i id="ram-bar"></i></div>
+              </div>
+              <div class="metric shared">
+                <div class="top"><span>Shared</span><b id="shared-val">—</b></div>
+                <div class="bar"><i id="shared-bar"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-lower">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Pré-voo</h2><small id="preflight-summary">Verificando componentes…</small></div>
+              <button class="btn btn-sm btn-ghost" data-action="refresh">Verificar</button>
+            </div>
+            <div class="card-body">
+              <div class="check-list" id="preflight-list">
+                <div class="empty"><span class="skeleton" style="width:100%;height:12px">&nbsp;</span><span class="skeleton" style="width:70%;height:12px">&nbsp;</span></div>
+              </div>
+              <div class="warn-list" id="preflight-warnings"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Console da sessão</h2><small id="home-log-name">Aguardando o jogo</small></div>
+              <div class="actions">
+                <span class="pill mono" id="console-live"><span class="dot"></span> log</span>
+                <button class="btn btn-sm btn-ghost" data-view="logs">Abrir logs</button>
+              </div>
+            </div>
+            <div class="console" id="home-console">
+              <div class="empty">As linhas do log aparecem aqui quando a sessão iniciar.</div>
+            </div>
+            <div class="console-foot">
+              <span id="console-tail">Sem leitura</span>
+              <span class="live" id="console-live-state"><i></i> parado</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Resultados recentes</h2><small id="home-cards-count">Cartões do KLBF Lab Bench</small></div>
+            <div class="actions">
+              <button class="btn btn-sm btn-ghost" data-action="refresh-cards">Atualizar</button>
+              <button class="btn btn-sm" data-view="bench">Abrir benchmark</button>
+            </div>
+          </div>
+          <div id="home-cards"></div>
+        </div>
+      </section>
+
+      <!-- ============ JOGO ============ -->
+      <section class="view" id="view-game" data-title="Jogo">
+        <div class="view-head">
+          <div>
+            <h1>Jogo &amp; versão</h1>
+            <p>Escolha o perfil de console e a build instalada. A versão é lida diretamente do <code class="mono">appxmanifest.xml</code>.</p>
+          </div>
+          <div class="actions">
+            <button class="btn btn-sm" data-action="rescan-games">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              Detectar novamente
+            </button>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Versão do jogo</h2><small>Define o caminho de upscale, o preset e o teto de resolução.</small></div>
+              <span class="badge" id="edition-badge">—</span>
+            </div>
+            <div class="card-body">
+              <div class="choice-grid editions" id="edition-list"></div>
+              <div class="help" style="margin-top:12px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                <span><b>Series S</b> usa o caminho FSR do título, mais leve. <b>Series X</b> libera resolução de saída e o preset de qualidade do KLBF. A troca reinicia o jogo na próxima sessão.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Build instalada</h2><small id="game-active-label">Nenhuma build selecionada</small></div>
+              <button class="btn btn-sm btn-ghost" data-action="rescan-games">Procurar</button>
+            </div>
+            <div class="card-body">
+              <div class="stack" id="game-list" style="gap:8px"></div>
+              <div class="field" style="margin-top:14px">
+                <label for="game-folder-input">Pasta personalizada</label>
+                <div class="row" style="flex-wrap:nowrap">
+                  <input type="text" id="game-folder-input" placeholder="C:\Games\GTA6.Xbox.v1.0.2.1" spellcheck="false">
+                  <button class="btn btn-sm" data-action="use-folder">Usar</button>
+                </div>
+                <small>A pasta precisa conter <code class="mono">game_scarlett_master.exe</code>.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head"><div><h2>Ao iniciar</h2><small>Como o jogo deve entrar na primeira tela.</small></div></div>
+            <div class="card-body">
+              <div class="choice-grid two" id="start-choices"></div>
+              <div class="help" style="margin-top:12px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                <span><b>Menu principal</b> é o padrão. <b>Direto ao jogo</b> adiciona <code class="mono">-AutoStart</code> para pular as telas de início — útil apenas com save existente.</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Ficha da build</h2><small>Metadados detectados no manifesto.</small></div></div>
+            <div class="card-body" id="game-summary"></div>
+          </div>
+        </div>
+      </section>
+      <!-- ============ VÍDEO ============ -->
+      <section class="view" id="view-video" data-title="Vídeo">
+        <div class="view-head">
+          <div>
+            <h1>Vídeo &amp; resolução</h1>
+            <p>Resolução de saída, modo de tela e limite de quadros. O perfil Series X aplica a resolução via <code class="mono">-Output</code>.</p>
+          </div>
+          <div class="actions">
+            <span class="chip" id="video-display-chip"><span class="dot"></span> <b>Sem borda</b></span>
+            <span class="chip" id="video-monitor-chip">Monitor —</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">
+            <div><h2>Resolução de saída</h2><small id="resolution-subtitle">Escolha um modo nativo do título. A resolução interna é calculada pelo upscaler.</small></div>
+            <div class="actions"><span class="badge" id="resolution-native-badge">—</span></div>
+          </div>
+          <div class="card-body">
+            <div id="resolution-list"></div>
+            <div class="help" style="margin-top:4px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <span id="resolution-note">Carregando modos…</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-head"><div><h2>Tela &amp; monitor</h2><small>A janela abre no monitor escolhido.</small></div></div>
+            <div class="card-body stack" style="gap:14px">
+              <div class="field">
+                <label>Modo de exibição</label>
+                <div class="seg" id="display-modes">
+                  <button data-action="set-display" data-display="borderless">Sem borda</button>
+                  <button data-action="set-display" data-display="window">Janela</button>
+                </div>
+                <small>Sem borda ocupa a tela inteira sem trocar o modo do Windows. Alterações valem no próximo início.</small>
+              </div>
+              <div class="field">
+                <label for="monitor-select">Monitor</label>
+                <select id="monitor-select" data-set="video.monitor" data-type="int"></select>
+                <small id="monitor-note">Ordem do Windows. Automático usa o monitor principal.</small>
+              </div>
+              <div class="help">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                <span>O HUD do título foi desenhado para <b>3840×2160</b>. Em resoluções menores ele pode parecer maior; a flag <code class="mono">KLBF_UI_FIT=1</code> nas opções de lançamento tenta compensar.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h2>Ritmo de quadros</h2><small>Teto de FPS e latência de resposta.</small></div></div>
+            <div class="card-body stack" style="gap:16px">
+              <div class="field">
+                <label>Limite de FPS</label>
+                <div class="seg" id="fps-caps"></div>
+                <small id="fps-cap-note">Sem limite usa a taxa do monitor/título. Com frame generation o jogo renderiza o teto dividido pelo multiplicador.</small>
+              </div>
+              <div class="toggle-row" id="low-latency-row" style="border-top:1px solid var(--line);padding-top:14px">
+                <div class="copy">
+                  <strong id="low-latency-label">Baixa latência</strong>
+                  <small id="low-latency-desc">Reduz o atraso entre o controle e a imagem.</small>
+                </div>
+                <label class="switch"><input type="checkbox" id="low-latency-input" data-action="toggle-low-latency"><span class="track"></span></label>
+              </div>
+              <div class="help" id="low-latency-help">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                <span>Com AMD FSR Frame Generation o Anti-Lag 2 fica indisponível; com DLSS/XeSS FG a tecnologia equivalente é ativada automaticamente.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>Como a imagem será montada</h2><small>Saída e resolução interna estimada com o preset atual.</small></div></div>
+          <div class="card-body">
+            <div class="grid four" id="video-summary"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ UPSCALING ============ -->
+      <section class="view" id="view-upscaling" data-title="Upscaling">
+        <div class="view-head">
+          <div>
+            <h1>Upscaling &amp; frame generation</h1>
+            <p>Tecnologia, versão e preset de qualidade. A disponibilidade é calculada pela GPU detectada.</p>
+          </div>
+          <div class="actions"><span class="chip accent" id="upscaler-chip">—</span></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">
+            <div><h2>Upscaler</h2><small id="upscaler-hint">O KLBF aplica a DLL escolhida sobre o caminho FidelityFX do título.</small></div>
+            <span class="badge green" id="upscaler-recommended">—</span>
+          </div>
+          <div class="card-body">
+            <div class="upscaler-grid" id="upscaler-list"></div>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-head"><div><h2>Qualidade</h2><small>Quanto menor o preset, mais pixels o upscaler inventa.</small></div></div>
+            <div class="card-body">
+              <div class="quality-row" id="quality-list"></div>
+              <div class="divider"></div>
+              <div class="render-preview" id="render-preview">
+                <span class="lbl">Resolução interna estimada</span>
+                <span class="big">—</span>
+                <div class="track"><i style="width:0"></i></div>
+                <span class="tiny dim">A saída continua na resolução escolhida em Vídeo.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h2>Frame generation</h2><small>Quadros extras exibidos entre os quadros reais.</small></div></div>
+            <div class="card-body">
+              <div class="choice-grid two" id="fg-list"></div>
+              <div class="help warn" style="margin-top:12px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.6 17.1A1.8 1.8 0 0 0 4.2 20h15.6a1.8 1.8 0 0 0 1.6-2.9L13.7 3.9a1.9 1.9 0 0 0-3.4 0z"/></svg>
+                <span>Frame generation funciona melhor com base acima de 60 FPS. Em 16 FPS reais ele adiciona latência e artefatos — sincronize com o monitor.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>Compatibilidade</h2><small>O que a sua GPU suporta hoje.</small></div></div>
+          <div class="card-body">
+            <div class="check-list" id="upscaler-compat"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DESEMPENHO ============ -->
+      <section class="view" id="view-performance" data-title="Desempenho">
+        <div class="view-head">
+          <div>
+            <h1>Desempenho</h1>
+            <p>Perfis medidos, memória e flags experimentais do KLBF Lab. Tudo é salvo automaticamente.</p>
+          </div>
+          <div class="actions">
+            <span class="chip" id="perf-chip">Estável</span>
+            <button class="btn btn-sm btn-ghost" data-action="reset-settings">Restaurar padrões</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">
+            <div><h2>Perfil medido</h2><small>Presets de flags com resultados documentados no README.</small></div>
+            <span class="badge" id="profile-badge">—</span>
+          </div>
+          <div class="card-body">
+            <div class="profile-grid" id="profile-list"></div>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-head"><div><h2>Memória &amp; otimizações</h2><small>Hooks, trim de texturas e nível de memória.</small></div></div>
+            <div class="card-body">
+              <div class="field" style="margin-bottom:8px">
+                <label>Modo de memória</label>
+                <div class="seg" id="memory-list"></div>
+              </div>
+              <div class="divider"></div>
+              <div id="performance-toggles"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Experimental</h2><small>Flags do beta de baixo consumo. Teste uma por vez.</small></div>
+              <span class="badge yellow">risco</span>
+            </div>
+            <div class="card-body">
+              <div class="exp-list" id="experimental-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">
+            <div><h2>Flags medidas</h2><small id="flag-count">—</small></div>
+            <div class="actions">
+              <div class="search" style="width:230px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="text" id="flag-search" placeholder="Filtrar flags, valor ou categoria…">
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="flag-list" id="flag-list"></div>
+            <div class="help" style="margin-top:12px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <span>As flags do perfil já entram por padrão. Ativar uma flag aqui envia <code class="mono">NOME=valor</code> ao runtime; desativar remove a variável, inclusive a do perfil.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Opções de lançamento</h2><small>Variáveis KLBF_/VICTORY_ extras e prévia da linha de comando.</small></div>
+            <button class="btn btn-sm btn-ghost" data-action="copy-command">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copiar
+            </button>
+          </div>
+          <div class="card-body stack" style="gap:12px">
+            <div class="field">
+              <label for="launch-options">Variáveis extras</label>
+              <textarea id="launch-options" spellcheck="false" placeholder="KLBF_UI_FIT=1 VICTORY_LOG=warn"></textarea>
+              <small>Formato <code class="mono">NOME=valor</code>, separado por espaços. Apenas prefixos KLBF_ e VICTORY_.</small>
+            </div>
+            <div class="field">
+              <label>Prévia dos parâmetros do play.ps1</label>
+              <div class="code" id="command-preview">—</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ============ BENCHMARK ============ -->
+      <section class="view" id="view-bench" data-title="Benchmark">
+        <div class="view-head">
+          <div>
+            <h1>KLBF Lab Bench</h1>
+            <p>BM-v1 joga sozinho por 5 minutos e gera um cartão com FPS real, exibido, lows e freezes.</p>
+          </div>
+          <div class="actions">
+            <span class="chip accent" id="bench-mode-chip">Short · 5 min</span>
+            <button class="btn btn-sm btn-ghost" data-action="refresh-cards">Atualizar cartões</button>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-head"><div><h2>Configurar execução</h2><small>O jogo abre e roda o percurso automaticamente.</small></div></div>
+            <div class="card-body stack" style="gap:14px">
+              <div class="field">
+                <label>Duração</label>
+                <div class="seg" id="bench-lengths"></div>
+              </div>
+              <div class="field">
+                <label for="bench-player">Nome no cartão</label>
+                <input type="text" id="bench-player" placeholder="anonymous" maxlength="39" spellcheck="false">
+                <small>Aparece como autor no cartão do benchmark. Deixe vazio para anônimo.</small>
+              </div>
+              <div class="bench-ready" id="bench-ready">
+                <div class="ring">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 13 4 4L19 7"/></svg>
+                </div>
+                <div class="txt"><strong>Verificando cache…</strong><small>—</small></div>
+              </div>
+              <button class="btn btn-primary btn-block" data-action="launch" data-mode="bench" id="bench-start">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                Iniciar benchmark
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h2>Como funciona</h2><small>O que o cartão mede.</small></div></div>
+            <div class="card-body">
+              <div class="bench-summary" id="bench-summary">
+                <div class="bench-stat"><b>—</b><span>FPS médio</span></div>
+                <div class="bench-stat"><b>—</b><span>1% low</span></div>
+                <div class="bench-stat"><b>—</b><span>Exibido</span></div>
+                <div class="bench-stat"><b>—</b><span>Freezes</span></div>
+              </div>
+              <div class="divider"></div>
+              <div class="check-list" id="bench-notes">
+                <div class="check-item ok"><span class="mark">✓</span><div class="txt"><strong>Percurso fixo e hands-off</strong><small>Continue é pressionado automaticamente no save mais recente.</small></div></div>
+                <div class="check-item"><span class="mark">i</span><div class="txt"><strong>Cache de shaders</strong><small>O primeiro start prepara pipelines. Sem cache pronto, o backend abre em modo jogo e avisa.</small></div></div>
+                <div class="check-item"><span class="mark">i</span><div class="txt"><strong>Comparação justa</strong><small>Mantenha resolução, upscaler e preset iguais entre execuções.</small></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Cartões salvos</h2><small id="bench-cards-count">—</small></div>
+            <div class="actions"><button class="btn btn-sm btn-ghost" data-action="refresh-cards">Atualizar</button></div>
+          </div>
+          <div id="bench-cards"></div>
+        </div>
+      </section>
+
+      <!-- ============ LOGS ============ -->
+      <section class="view" id="view-logs" data-title="Logs">
+        <div class="view-head">
+          <div>
+            <h1>Logs &amp; diagnóstico</h1>
+            <p>Separe erros, eventos, métricas e o log geral de cada sessão. Os arquivos ficam em <code class="mono">logs/</code>.</p>
+          </div>
+          <div class="actions">
+            <button class="btn btn-sm" data-action="refresh-logs">Atualizar sessões</button>
+            <button class="btn btn-sm btn-ghost" data-action="copy-logs-path">Copiar pasta</button>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-head"><div><h2>Categorias</h2><small>Ative antes de iniciar a próxima sessão.</small></div></div>
+            <div class="card-body">
+              <div class="log-toggle-grid" id="log-toggles"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Console ao vivo</h2><small>Últimas linhas da execução atual.</small></div></div>
+            <div class="console bare" id="logs-console">
+              <div class="empty">O console aparece aqui durante a sessão.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Sessões gravadas</h2><small id="logs-summary">—</small></div>
+            <button class="btn btn-sm btn-ghost" data-action="refresh-logs">Recarregar</button>
+          </div>
+          <div class="card-body" id="log-sessions"><div class="empty">Nenhuma sessão gravada.</div></div>
+        </div>
+      </section>
+
+      <!-- ============ SISTEMA ============ -->
+      <section class="view" id="view-system" data-title="Sistema">
+        <div class="view-head">
+          <div>
+            <h1>Sistema</h1>
+            <p>Hardware detectado, componentes do runtime e caminhos usados pelo launcher.</p>
+          </div>
+          <div class="actions">
+            <button class="btn btn-sm btn-ghost" data-action="reset-settings">Restaurar padrões</button>
+            <button class="btn btn-sm" data-action="refresh">Atualizar hardware</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head"><div><h2>Hardware</h2><small id="system-hw-summary">—</small></div><span class="badge" id="system-vendor">—</span></div>
+          <div class="card-body"><div class="facts" id="system-facts"></div></div>
+        </div>
+
+        <div class="grid two" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-head"><div><h2>Componentes KLBF</h2><small>Bibliotecas encontradas ao lado do runtime.</small></div></div>
+            <div class="card-body" id="system-components"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Versões</h2><small>Launcher, runtime e jogo.</small></div></div>
+            <div class="card-body"><div class="facts" id="system-versions"></div></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head"><div><h2>Caminhos</h2><small>Configuração, cache, logs e runtime.</small></div></div>
+          <div class="card-body" id="system-paths"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>Sobre este launcher</h2><small>Backend local em Python, UI offline em um único HTML.</small></div><span class="badge cyan">Obsidian</span></div>
+          <div class="card-body">
+            <p class="small muted" style="margin:0 0 10px">Interface inspirada no Obsidian: superfícies quase pretas, acento lavanda e tipografia contida. Todas as preferências são gravadas em <code class="mono">launcher-settings.json</code> e validadas no servidor antes de montar os parâmetros do <code class="mono">play.ps1</code>.</p>
+            <div class="row">
+              <span class="chip"><b id="about-launcher">—</b></span>
+              <span class="chip"><b id="about-runtime">—</b></span>
+              <span class="chip"><b id="about-port">—</b></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 </div>
+
+<div class="toasts" id="toasts"></div>
 
 <script>
-let OPTIONS=[],PROFILES={},BASE=[],NOTES=[],CARDS=[],active='estavel',chosen={};
+'use strict';
 
-const $=id=>document.getElementById(id);
-const api=(p,o)=>fetch(p,o).then(r=>r.json());
+/* ---------- helpers ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dims = (v) => String(v || '—').replace(/x/i, '×');
+const fmtNum = (v, d = 1) => (v === null || v === undefined || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(d));
+const fmtInt = (v) => (v === null || v === undefined || v === '' ? '—' : String(v));
+const fmtGb = (mb) => (mb ? (Number(mb) / 1024).toFixed(Number(mb) >= 10240 ? 0 : 1) + ' GB' : '—');
+const fmtDate = (v) => {
+  if (!v) return '—';
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return String(v);
+  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+};
+const fmtUptime = (s) => {
+  s = Math.max(0, Math.floor(Number(s) || 0));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m ${String(r).padStart(2, '0')}s`;
+};
+const fmtBytes = (n) => {
+  n = Number(n) || 0;
+  return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+};
+const getPath = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+const setPath = (obj, path, val) => {
+  const keys = path.split('.');
+  let cur = obj;
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (!cur[keys[i]] || typeof cur[keys[i]] !== 'object') cur[keys[i]] = {};
+    cur = cur[keys[i]];
+  }
+  cur[keys[keys.length - 1]] = val;
+};
+const samePath = (a, b) => !!a && !!b && String(a).replace(/[\\/]+$/, '').toLowerCase() === String(b).replace(/[\\/]+$/, '').toLowerCase();
+const debounce = (fn, ms) => { let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); }; };
+const svg = (path, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}>${path}</svg>`;
 
-function renderProfiles(){
-  $('profiles').innerHTML=Object.entries(PROFILES).map(([id,p])=>{
-    const on=p.on.length?p.on.join(' + '):'base';
-    return `<button class="profile ${id===active?'on':''}" data-id="${id}">
-      <div class="top"><b>${p.name}</b><span class="tag ${id==='max'?'alt':id==='original'?'warn':''}">${p.tag}</span></div>
-      <small>${on}</small></button>`;
-  }).join('');
-  document.querySelectorAll('.profile').forEach(el=>el.onclick=()=>{
-    active=el.dataset.id; loadProfile(); renderAll();
-  });
-}
-function loadProfile(){
-  const p=PROFILES[active]||{};
-  const d={}; BASE.forEach(x=>{const i=x.indexOf('=');d[x.slice(0,i)]=x.slice(i+1)});
-  OPTIONS.forEach(o=>{if(o.risk!=='bad') d[o.k]=''});
-  (p.on||[]).forEach(k=>{const o=OPTIONS.find(x=>x.k===k); if(o)d[k]=o.v});
-  (p.off||[]).forEach(k=>delete d[k]);
-  chosen=d;
-}
-function renderFlags(){
-  const tierName={geral:'geral',memoria:'memória',vram:'VRAM',amd:'AMD',estabilidade:'estabilidade'};
-  const flagsHtml=OPTIONS.map(o=>`
-    <label class="flag"><input type="checkbox" data-k="${o.k}" ${chosen[o.k]?'checked':''}>
-      <div><div><span class="k">${o.k}=${o.v}</span><span class="risk ${o.risk}">${o.risk==='safe'?'seguro':'experimental'}</span><span class="risk geral">${tierName[o.tier]||o.tier}</span></div>
-      <div class="d">${o.desc}</div></div></label>`).join('');
-  const notesHtml=NOTES.length?`<h2 style="margin-top:16px">Observações por hardware</h2>`+
-    NOTES.map(n=>`<div class="note" style="padding:7px 0;border-bottom:1px solid var(--line)"><code>${n.t}</code> — ${n.d}</div>`).join(''):'';
-  $('flags').innerHTML=flagsHtml+notesHtml;
-  document.querySelectorAll('#flags input').forEach(el=>el.onchange=()=>{
-    const o=OPTIONS.find(x=>x.k===el.dataset.k);
-    if(el.checked) chosen[o.k]=o.v; else delete chosen[o.k];
-    renderOut();
-  });
-}
-function optionsText(){return Object.entries(chosen).filter(([k,v])=>v!==''&&v!=null).map(([k,v])=>`${k}=${v}`).join(' ')}
-function syncDisplay(){
-  const sel=$('display'); if(!sel) return;
-  sel.value = chosen.KLBF_BORDERLESS ? 'borderless' : 'window';
-}
-$('display') && ($('display').onchange=()=>{
-  if($('display').value==='borderless') chosen.KLBF_BORDERLESS='1';
-  else delete chosen.KLBF_BORDERLESS;
-  renderFlags(); renderOut();
-});
-function renderOut(){$('out').textContent=optionsText()}
-function renderResults(){
-  const best=Math.max(...CARDS.map(c=>c.shown||0));
-  $('results tbody').innerHTML=CARDS.map(c=>`<tr><td>${c.player||c.serial}</td>
-    <td class="num">${(c.avg||0).toFixed(2)}</td>
-    <td class="num ${c.shown===best?'best':''}">${(c.shown||0).toFixed(2)}</td>
-    <td class="num">${c.freezes??'—'}</td></tr>`).join('');
-}
-function renderAll(){renderProfiles();renderFlags();renderOut();renderResults();syncDisplay()}
+const ICON = {
+  check: svg('<path d="m5 13 4 4L19 7"/>'),
+  alert: svg('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.6 17.1A1.8 1.8 0 0 0 4.2 20h15.6a1.8 1.8 0 0 0 1.6-2.9L13.7 3.9a1.9 1.9 0 0 0-3.4 0z"/>'),
+  info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+  play: svg('<path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/>', 'fill="currentColor" stroke="none"'),
+  chart: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+  box: svg('<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 8v8l9 5 9-5V8"/>'),
+  folder: svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>'),
+};
 
-function drawChart(data){
-  const c=$('chart'),x=c.getContext('2d'),w=c.width,h=c.height;
-  x.clearRect(0,0,w,h); if(!data.length)return;
-  const max=Math.max(30,...data.map(d=>d.fps));
-  x.strokeStyle='#263141';x.lineWidth=1;
-  for(let i=1;i<4;i++){const y=h*i/4;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}
-  x.beginPath();x.lineWidth=2;x.strokeStyle='#4da3ff';
-  data.forEach((d,i)=>{const px=i/(data.length-1||1)*w,py=h-d.fps/max*h;
-    i?x.lineTo(px,py):x.moveTo(px,py)});
-  x.stroke();
-  x.lineTo(w,h);x.lineTo(0,h);x.closePath();
-  const g=x.createLinearGradient(0,0,0,h);
-  g.addColorStop(0,'rgba(77,163,255,.30)');g.addColorStop(1,'rgba(77,163,255,0)');
-  x.fillStyle=g;x.fill();
+const App = {
+  loaded: false, settings: null, caps: null, hardware: null, catalog: null,
+  games: [], activeGame: null, cards: [], preflight: null, status: null,
+  logs: { config: {}, sessions: {} }, paths: {}, components: {}, launcher: {}, preview: null,
+  view: 'home', chart: [], flagFilter: '', dirty: false, saving: false, saveTimer: null,
+  saveGen: 0, pendingSave: false, starting: false, polling: false, prevRunning: null,
+  lastCommandText: '', toastCount: 0, offlineShown: false,
+};
+
+const QUALITY_DIV = { native: 1, ultraquality: 1.3, quality: 1.5, balanced: 1.7, performance: 2, ultraperformance: 3 };
+const QUALITY_HINT = { native: '1:1', ultraquality: '~1.3×', quality: '1.5×', balanced: '1.7×', performance: '2×', ultraperformance: '3×' };
+const MEMORY_LABELS = { normal: ['Normal', 'sem corte'], light: ['Leve', '16 GB'], verylight: ['Muito leve', '8 GB'] };
+const LOG_KINDS = [
+  { k: 'errors', label: 'Erros', desc: 'Falhas, exceções e códigos de erro.' },
+  { k: 'events', label: 'Eventos', desc: 'Início, fim, upscaler, shaders e bench.' },
+  { k: 'metrics', label: 'Métricas', desc: 'FPS, VRAM, RAM, CPU e pressão de memória.' },
+  { k: 'general', label: 'Geral', desc: 'Todas as linhas, sem filtro.' },
+];
+
+/* ---------- api ---------- */
+async function api(path, opts = {}) {
+  const init = { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } };
+  const res = await fetch(path, init);
+  let data = null;
+  try { data = await res.json(); } catch { /* resposta sem JSON */ }
+  if (!res.ok) throw new Error((data && data.error) || `HTTP ${res.status}`);
+  return data;
 }
 
-function renderLogSessions(data){
-  const el=$('logSessions'); if(!el) return;
-  const kinds=['errors','events','metrics','general'];
-  const names={errors:'erros',events:'eventos',metrics:'métricas',general:'geral'};
-  let html='';
-  for(const k of kinds){
-    const list=(data&&data[k])||[];
-    if(!list.length) continue;
-    html+=`<div style="margin-top:10px"><b style="font-size:11px;color:var(--muted)">${names[k]}</b>`;
-    for(const f of list.slice(0,4)){
-      html+=`<div class="hw"><span style="font-size:10px">${f.name}</span>
-        <a href="/api/logs/file?kind=${k}&name=${encodeURIComponent(f.name)}"
-           style="font-size:10px;color:var(--accent)">baixar (${(f.size/1024).toFixed(0)} KB)</a></div>`;
+/* ---------- toasts / clipboard ---------- */
+function toast(message, kind = 'info', ms = 3400) {
+  const host = $('#toasts');
+  if (!host) return;
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.innerHTML = `<span class="ico">${ICON[kind === 'ok' ? 'check' : kind === 'error' || kind === 'warn' ? 'alert' : 'info']}</span>
+    <div class="txt">${esc(message)}</div><button class="close" aria-label="Fechar">×</button>`;
+  el.querySelector('.close').addEventListener('click', () => el.remove());
+  host.appendChild(el);
+  while (host.children.length > 4) host.firstElementChild.remove();
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(6px)'; setTimeout(() => el.remove(), 220); }, ms);
+}
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch { /* sem clipboard */ }
+    ta.remove();
+  }
+  toast('Copiado para a área de transferência.', 'ok', 1600);
+}
+
+/* ---------- navegação ---------- */
+function setView(name) {
+  if (!name || !$('#view-' + name)) return;
+  App.view = name;
+  $$('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
+  $$('.nav-btn[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+  const view = $('#view-' + name);
+  $('#view-title').textContent = view?.dataset.title || name;
+  try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch { window.scrollTo(0, 0); }
+  if (name === 'upscaling' || name === 'video') requestAnimationFrame(() => drawChart(App.chart));
+}
+
+/* ---------- persistência ---------- */
+function updateSaveState() {
+  const el = $('#save-state');
+  if (!el) return;
+  el.classList.remove('saving', 'saved');
+  if (App.saving) { el.textContent = 'Salvando…'; el.classList.add('saving'); }
+  else if (App.dirty) { el.textContent = 'Não salvo'; }
+  else { el.textContent = 'Salvo'; el.classList.add('saved'); }
+}
+function touch() {
+  App.dirty = true;
+  App.saveGen++;
+  updateSaveState();
+  clearTimeout(App.saveTimer);
+  App.saveTimer = setTimeout(() => saveNow(true), 650);
+}
+async function saveNow(silent = true) {
+  if (!App.loaded || !App.settings) return;
+  clearTimeout(App.saveTimer);
+  if (App.saving) { App.pendingSave = true; return; }
+  const gen = App.saveGen;
+  App.saving = true;
+  updateSaveState();
+  try {
+    const res = await api('/api/settings', { method: 'POST', body: JSON.stringify({ settings: App.settings }) });
+    if (App.saveGen === gen) {
+      App.settings = res.settings;
+      App.preflight = res.preflight || App.preflight;
+      App.dirty = false;
+      renderAll();
+    } else {
+      App.pendingSave = true;
     }
-    html+='</div>';
+  } catch (err) {
+    toast('Não foi possível salvar: ' + err.message, 'error', 5600);
+  } finally {
+    App.saving = false;
+    updateSaveState();
+    if (App.pendingSave) {
+      App.pendingSave = false;
+      App.saveTimer = setTimeout(() => saveNow(true), 250);
+    }
   }
-  el.innerHTML=html||'<p class="note">Nenhuma sessão gravada ainda.</p>';
-}
-async function loadLogConfig(){
-  try{
-    const cfg=await api('/api/logs-config');
-    document.querySelectorAll('#flags input[data-log], input[data-log]').forEach(el=>{
-      el.checked=!!cfg[el.dataset.log];
-      el.onchange=()=>api('/api/logs-config',{method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({[el.dataset.log]:el.checked})});
-    });
-    renderLogSessions(await api('/api/logs'));
-  }catch(e){}
 }
 
-let lastLines=0;
-function syncPreset(s){
-  if(s && s.preset && $('preset').value!==s.preset) $('preset').value=s.preset;
+/* ---------- alterações ---------- */
+function fgChoices() {
+  const all = App.caps?.frameGen || [];
+  return all.filter((f) => f.available);
 }
-function renderStatus(s){
-  syncPreset(s);
-  $('dot').className='dot'+(s.running?' live':'');
-  $('stateText').textContent=s.running?(s.mode==='bench'?'Benchmark em curso':'Jogando'):'Desligado';
-  $('play').disabled=!!s.running;$('bench').disabled=!!s.running;$('stop').disabled=!s.running;
-  $('danger').classList.toggle('show',!!s.running);
-  const f=s.fps||[];
-  $('mFps').textContent=f.length?f[f.length-1].fps.toFixed(1):'—';
-  $('mDraws').textContent=f.length?f[f.length-1].draws.toLocaleString():'—';
-  $('mShown').textContent=f.length?(f[f.length-1].fps*2).toFixed(1):'—';
-  drawChart(f);
-  if(s.lines&&s.lines.length!==lastLines){
-    lastLines=s.lines.length;
-    $('console').innerHTML=s.lines.map(l=>{
-      const c=l.includes('ERROR')||l.includes('exception')?'err':l.includes('WARN')?'warn':'info';
-      return `<div class="${c}">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`;
+function fgKeysForCurrent() {
+  return fgChoices().map((f) => f.key);
+}
+function upscalerCard(key, version) {
+  const list = App.caps?.upscalers || [];
+  return list.find((u) => (u.upscaler === key) && (key !== 'fsr' || String(u.version) === String(version)));
+}
+function upscalerAvailable(key, version) {
+  const card = upscalerCard(key, version);
+  return !!(card && card.available);
+}
+function clientFix() {
+  const s = App.settings;
+  if (!s) return;
+  if (!s.performance.hooks) s.performance.texTrim = false;
+  if (!s.performance.experimental.heapSkip) s.performance.experimental.heapSkipVerify = false;
+  const up = s.upscaling;
+  if (up.upscaler === 'title' && s.game.edition === 'S') {
+    up.upscaler = 'fsr';
+    up.fsrVersion = up.fsrVersion === '2' ? '3.1' : (up.fsrVersion || '3.1');
+  }
+  if (up.upscaler === 'dlss' && !upscalerAvailable('dlss')) {
+    up.upscaler = 'fsr';
+    if (!['4', '3.1', '2'].includes(up.fsrVersion)) up.fsrVersion = '3.1';
+  }
+  const allowed = App.caps?.quality?.[up.upscaler] || [];
+  if (allowed.length && !allowed.includes(up.quality)) {
+    up.quality = allowed.includes('quality') ? 'quality' : allowed[0];
+  }
+  if (up.upscaler === 'title' || (up.upscaler === 'fsr' && up.fsrVersion === '2')) {
+    up.frameGen = 'off';
+  } else if (up.frameGen !== 'off' && !fgKeysForCurrent().includes(up.frameGen)) {
+    up.frameGen = 'off';
+  }
+  const cap = s.video.fpsCap;
+  if (cap) {
+    const allowedCaps = App.caps?.fpsCaps || [];
+    if ((allowedCaps.length && !allowedCaps.includes(cap)) || cap / fgMultiplier() < 15) {
+      s.video.fpsCap = 0;
+    }
+  }
+}
+function updateSetting(path, value, render = true) {
+  if (!App.settings) return;
+  setPath(App.settings, path, value);
+  clientFix();
+  touch();
+  if (render) renderAll();
+}
+
+/* ---------- ações ---------- */
+async function refreshCore() {
+  try {
+    if (App.dirty) await saveNow(true);
+    const [status, pre, hw, games] = await Promise.all([
+      api('/api/status'), api('/api/preflight'), api('/api/hardware'), api('/api/games?refresh=1'),
+    ]);
+    App.preflight = pre;
+    App.hardware = hw;
+    App.caps = hw.capabilities;
+    App.games = games.games || [];
+    App.activeGame = games.active;
+    renderAll();
+    applyStatus(status);
+    toast('Estado atualizado.', 'ok', 1700);
+  } catch (err) {
+    toast('Falha ao atualizar: ' + err.message, 'error', 5000);
+  }
+}
+async function refreshCards(silent = false) {
+  try {
+    App.cards = await api('/api/cards');
+    renderCards('#home-cards', false);
+    renderCards('#bench-cards', true);
+    renderBenchSummary();
+    if (!silent) toast('Cartões atualizados.', 'ok', 1600);
+  } catch (err) {
+    if (!silent) toast('Falha ao ler cartões: ' + err.message, 'error', 4000);
+  }
+}
+async function refreshLogs() {
+  try {
+    const sessions = await api('/api/logs');
+    App.logs.sessions = sessions;
+    renderLogs();
+    toast('Sessões recarregadas.', 'ok', 1600);
+  } catch (err) {
+    toast('Falha ao ler logs: ' + err.message, 'error', 4000);
+  }
+}
+async function rescanGames(silent = false) {
+  try {
+    const res = await api('/api/games?refresh=1');
+    App.games = res.games || [];
+    App.activeGame = res.active;
+    renderGames();
+    renderHero();
+    if (!silent) toast(`${App.games.length} build(s) encontrada(s).`, 'ok', 2000);
+  } catch (err) {
+    toast('Falha ao procurar builds: ' + err.message, 'error', 4000);
+  }
+}
+async function launch(mode) {
+  if (!App.loaded || App.starting) return;
+  if (!App.preflight?.ready) {
+    toast('Resolva as pendências do pré-voo antes de iniciar. Veja a lista na página inicial.', 'warn', 5000);
+    return;
+  }
+  App.starting = true;
+  renderLaunchState();
+  try {
+    const res = await api('/api/start', { method: 'POST', body: JSON.stringify({ mode, settings: App.settings }) });
+    App.settings = res.settings || App.settings;
+    App.dirty = false;
+    updateSaveState();
+    renderAll();
+    toast(mode === 'bench' ? 'Benchmark iniciado.' : 'Jogo iniciado.', 'ok', 2600);
+    if (res.firstRun) {
+      toast('Cache frio: o benchmark foi aberto em modo jogo para preparar os shaders.', 'warn', 7000);
+    }
+    setTimeout(pollStatus, 700);
+  } catch (err) {
+    toast(err.message, 'error', 7000);
+  } finally {
+    App.starting = false;
+    renderLaunchState();
+  }
+}
+async function stopGame() {
+  try {
+    await api('/api/stop', { method: 'POST' });
+    toast('Sessão encerrada.', 'ok', 2200);
+    setTimeout(pollStatus, 500);
+    setTimeout(() => { refreshCards(true); refreshLogs(); }, 1400);
+  } catch (err) {
+    toast('Falha ao encerrar: ' + err.message, 'error', 5000);
+  }
+}
+function renderLaunchState() {
+  const ready = !!App.preflight?.ready;
+  const running = !!App.status?.running;
+  $$('[data-action="launch"]').forEach((b) => {
+    b.disabled = App.starting || !ready || running;
+    b.title = !ready ? 'Resolva as pendências do pré-voo para iniciar.' : running ? 'Encerre a sessão atual antes de iniciar outra.' : '';
+  });
+  const play = $('#play-btn');
+  if (play) play.classList.toggle('is-loading', App.starting);
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', async (e) => {
+  const nav = e.target.closest('[data-view]');
+  if (nav && !nav.closest('[data-action]')) { setView(nav.dataset.view); return; }
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+  if (action === 'refresh') return refreshCore();
+  if (action === 'refresh-cards') return refreshCards(false);
+  if (action === 'refresh-logs') return refreshLogs();
+  if (action === 'rescan-games') return rescanGames(false);
+  if (action === 'launch') return launch(el.dataset.mode || 'play');
+  if (action === 'stop') return stopGame();
+  if (action === 'set-edition') return updateSetting('game.edition', el.dataset.edition);
+  if (action === 'set-bench-length') return updateSetting('bench.length', el.dataset.length);
+  if (action === 'set-start') return updateSetting('game.start', el.dataset.start);
+  if (action === 'set-resolution') return updateSetting('video.resolution', el.dataset.res);
+  if (action === 'set-display') return updateSetting('video.display', el.dataset.display);
+  if (action === 'set-fps') return updateSetting('video.fpsCap', Number(el.dataset.fps) || 0);
+  if (action === 'set-memory') return updateSetting('performance.memory', el.dataset.memory);
+  if (action === 'set-profile') return updateSetting('performance.profile', el.dataset.profile);
+  if (action === 'set-quality') return updateSetting('upscaling.quality', el.dataset.quality);
+  if (action === 'set-fg') return updateSetting('upscaling.frameGen', el.dataset.fg);
+  if (action === 'set-upscaler') {
+    const up = el.dataset.upscaler;
+    App.settings.upscaling.upscaler = up;
+    if (up === 'fsr') App.settings.upscaling.fsrVersion = el.dataset.fsrVersion || App.settings.upscaling.fsrVersion;
+    clientFix(); touch(); renderAll();
+    return;
+  }
+  if (action === 'toggle-low-latency') {
+    const state = lowLatencyState();
+    if (state.disabled) {
+      toast(state.reason || 'Baixa latência indisponível nesta combinação.', 'warn', 3000);
+      renderVideo();
+      return;
+    }
+    return updateSetting('video.lowLatency', !App.settings.video.lowLatency);
+  }
+  if (action === 'toggle-option') {
+    const key = el.dataset.key;
+    const opt = (App.catalog?.options || []).find((o) => o.k === key);
+    if (!opt) return;
+    const flags = App.settings.performance.flags;
+    const inProfile = (profileOf().on || []).includes(key);
+    if (el.checked) {
+      if (inProfile) delete flags[key];
+      else flags[key] = opt.v;
+    } else if (inProfile) {
+      flags[key] = '';
+    } else {
+      delete flags[key];
+    }
+    touch(); renderAll();
+    return;
+  }
+  if (action === 'pick-game') {
+    const folder = el.dataset.folder || '';
+    App.settings.game.folder = folder;
+    App.activeGame = App.games.find((g) => samePath(g.folder, folder)) || null;
+    touch(); renderAll(); saveNow(true).then(() => rescanGames(true));
+    return;
+  }
+  if (action === 'use-folder') {
+    const input = $('#game-folder-input');
+    const folder = (input?.value || '').trim().replace(/^"|"$/g, '');
+    if (!folder) { toast('Informe a pasta da build.', 'warn'); return; }
+    App.settings.game.folder = folder;
+    App.activeGame = null;
+    touch(); renderAll();
+    await saveNow(true);
+    await rescanGames(true);
+    toast('Pasta aplicada.', 'ok', 1800);
+    return;
+  }
+  if (action === 'copy-command') return copyText(App.lastCommandText || '');
+  if (action === 'copy-logs-path') return copyText(App.paths?.logs || 'logs');
+  if (action === 'copy-text') return copyText(el.dataset.text || '');
+  if (action === 'reset-settings') {
+    if (!confirm('Restaurar todas as configurações para os valores recomendados? As preferências atuais serão perdidas.')) return;
+    try {
+      const res = await api('/api/settings/reset', { method: 'POST' });
+      App.settings = res.settings;
+      App.preflight = res.preflight;
+      App.dirty = false;
+      updateSaveState();
+      await rescanGames(true);
+      renderAll();
+      toast('Configurações restauradas.', 'ok', 2400);
+    } catch (err) {
+      toast('Falha ao restaurar: ' + err.message, 'error', 5000);
+    }
+  }
+});
+
+document.addEventListener('change', async (e) => {
+  const t = e.target;
+  if (t.matches('[data-log-kind]')) {
+    const kind = t.dataset.logKind;
+    try {
+      const cfg = await api('/api/logs-config', { method: 'POST', body: JSON.stringify({ [kind]: t.checked }) });
+      App.logs.config = cfg;
+      renderLogs();
+      toast(`${t.checked ? 'Ativado' : 'Desativado'}: ${kind}.`, 'ok', 1600);
+    } catch (err) {
+      toast('Falha ao salvar logs: ' + err.message, 'error', 4000);
+      renderLogs();
+    }
+    return;
+  }
+  if (t.dataset.set) {
+    let value = t.type === 'checkbox' ? t.checked : t.value;
+    if (t.dataset.type === 'int') value = parseInt(value, 10);
+    if (t.dataset.type === 'number') value = Number(value);
+    updateSetting(t.dataset.set, value);
+    return;
+  }
+  if (t.id === 'launch-options') {
+    updateSetting('performance.launchOptions', t.value.trim());
+    return;
+  }
+  if (t.id === 'bench-player') {
+    updateSetting('bench.player', t.value.trim());
+    return;
+  }
+});
+
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'flag-search') {
+    App.flagFilter = e.target.value;
+    renderFlags();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault(); saveNow(false); return;
+  }
+  if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (['input', 'textarea', 'select', 'button'].includes(tag)) return;
+    launch('play');
+  }
+});
+
+/* ---------- boot ---------- */
+async function init() {
+  let data = null, lastError = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      $('#boot-status').textContent = 'conectando ao backend…';
+      data = await api('/api/bootstrap');
+      break;
+    } catch (err) {
+      lastError = err;
+      await new Promise((r) => setTimeout(r, 900));
+    }
+  }
+  if (!data) {
+    $('#boot-status').textContent = `backend indisponível em ${location.host || '127.0.0.1:8765'}`;
+    setTimeout(() => $('#boot')?.classList.add('gone'), 1800);
+    toast('Não foi possível falar com o backend. Execute o launcher pelo atalho novamente. ' + (lastError?.message || ''), 'error', 9000);
+    return;
+  }
+  App.loaded = true;
+  App.settings = data.settings;
+  App.caps = data.capabilities;
+  App.hardware = data.hardware;
+  App.catalog = data.catalog;
+  App.games = data.games || [];
+  App.activeGame = data.activeGame;
+  App.cards = data.cards || [];
+  App.preflight = data.preflight;
+  App.status = data.status;
+  App.logs = data.logs || { config: {}, sessions: {} };
+  App.paths = data.paths || {};
+  App.components = data.components || {};
+  App.launcher = data.launcher || {};
+  App.preview = data.preview || null;
+  renderAll();
+  applyStatus(data.status, true);
+  const hash = (location.hash || '').replace('#', '');
+  setView(hash && $('#view-' + hash) ? hash : 'home');
+  renderLaunchState();
+  setTimeout(() => $('#boot')?.classList.add('gone'), 220);
+  updateSaveState();
+  pollStatus();
+  setInterval(pollStatus, 2000);
+  setInterval(() => { if (!document.hidden) refreshCards(true); }, 45000);
+}
+
+/* ---------- render: base ---------- */
+function currentGame() {
+  if (!App.settings) return null;
+  const folder = App.settings.game.folder;
+  if (!folder) return App.activeGame || (App.games || [])[0] || null;
+  const found = (App.games || []).find((g) => samePath(g.folder, folder));
+  if (found) return found;
+  if (App.activeGame && samePath(App.activeGame.folder, folder)) return App.activeGame;
+  return null;
+}
+function profileOf() {
+  const key = App.settings?.performance?.profile || 'estavel';
+  return App.catalog?.profiles?.[key] || { name: 'Estável', tag: 'RECOMENDADO', desc: '', on: [] };
+}
+function upscalerCurrentLabel() {
+  const u = App.settings?.upscaling;
+  if (!u) return '—';
+  if (u.upscaler === 'fsr') return `FSR ${u.fsrVersion}`;
+  if (u.upscaler === 'dlss') return `DLSS ${u.dlssModel}`;
+  if (u.upscaler === 'xess') return 'XeSS';
+  return 'Built-in';
+}
+function qualityLabel() {
+  const q = App.settings?.upscaling?.quality;
+  return App.caps?.qualityLabels?.[q] || q || '';
+}
+function fgLabel(key, caps = App.caps) {
+  const item = (caps?.frameGen || []).find((f) => f.key === key);
+  if (!item) return 'Desligado';
+  return item.label;
+}
+function outputSize() {
+  const [w, h] = String(App.settings?.video?.resolution || '1920x1080').split('x').map(Number);
+  return { w: w || 1920, h: h || 1080 };
+}
+function internalSize() {
+  const { w, h } = outputSize();
+  const q = App.settings?.upscaling?.upscaler === 'title' ? 'native' : App.settings?.upscaling?.quality;
+  const div = QUALITY_DIV[q] || 1;
+  const even = (v) => Math.max(2, Math.round(v / 2) * 2);
+  return { w: even(w / div), h: even(h / div) };
+}
+function fgMultiplier() {
+  const fg = App.settings?.upscaling?.frameGen || 'off';
+  if (fg === 'off') return 1;
+  if (fg === 'fsr') return 2;
+  const m = String(fg).match(/(\d+)$/);
+  return m ? Number(m[1]) : 1;
+}
+function renderAll() {
+  if (!App.settings) return;
+  renderHeader();
+  renderHero();
+  renderPreflight();
+  renderEditions();
+  renderGames();
+  renderVideo();
+  renderUpscaling();
+  renderPerformance();
+  renderBench();
+  renderCards('#home-cards', false);
+  renderCards('#bench-cards', true);
+  renderLogs();
+  renderSystem();
+  renderCommand();
+  renderLaunchState();
+  updateSaveState();
+}
+function renderPreflight() {
+  const host = $('#preflight-list');
+  if (!host) return;
+  const pre = App.preflight;
+  if (!pre) {
+    host.innerHTML = `<div class="empty">${ICON.info}<b>Pré-voo indisponível</b>Atualize o estado para verificar os componentes.</div>`;
+    return;
+  }
+  const checks = pre.checks || [];
+  host.innerHTML = checks.map((c) => checkItem(c.ok, c.label, c.detail)).join('') || `<div class="empty">Nenhuma verificação.</div>`;
+  const warnings = pre.warnings || [];
+  $('#preflight-warnings').innerHTML = warnings.map((w) =>
+    `<div class="warn-item">${ICON.alert}<span>${esc(w)}</span></div>`).join('');
+  $('#preflight-summary').textContent = pre.ready
+    ? `Tudo pronto · ${checks.filter((c) => c.ok).length}/${checks.length} verificações`
+    : `${checks.filter((c) => !c.ok).length} pendência(s) antes de iniciar`;
+}
+function renderHeader() {
+  const hw = App.hardware || {};
+  const caps = App.caps || {};
+  const l = App.launcher || {};
+  const gpu = hw.gpu || 'GPU não detectada';
+  const vram = Number(caps.gpu?.vram || hw.gpu_vram || 0);
+  $('#rail-gpu').textContent = `${gpu}${vram ? ' · ' + vram + ' GB' : ''}`;
+  $('#rail-gpu').title = gpu;
+  $('#rail-runtime').textContent = 'KLBF ' + (l.runtime || '—');
+  const hp = $('#hw-pill');
+  hp.textContent = `${dims((hw.width || 0) + 'x' + (hw.height || 0))}${hw.hz ? ' · ' + hw.hz + ' Hz' : ''}`;
+  hp.title = gpu;
+  $('#bench-count').textContent = String((App.cards || []).length || 0);
+  const badge = $('#system-vendor');
+  if (badge) badge.textContent = ({ amd: 'AMD Radeon', nvidia: 'NVIDIA GeForce', intel: 'Intel' }[caps.gpu?.vendor] || 'GPU') + (caps.gpu?.generation ? ' · ' + caps.gpu.generation : '');
+  const port = l.port || 8765;
+  if ($('#about-launcher')) $('#about-launcher').textContent = `Launcher ${l.version || '—'}`;
+  if ($('#about-runtime')) $('#about-runtime').textContent = `Runtime ${l.runtime || '—'}`;
+  if ($('#about-port')) $('#about-port').textContent = `127.0.0.1:${port}`;
+  document.title = `KLBF Launcher${App.status?.running ? ' · ' + (App.status.mode === 'bench' ? 'Benchmark' : 'Em jogo') : ''}`;
+}
+function renderHero() {
+  const game = currentGame();
+  const s = App.settings;
+  if (!s) return;
+  $('#hero-game-label').innerHTML = game
+    ? `${esc(game.title)} <span class="dim">·</span> <span class="mono">v${esc(game.version)}</span>`
+    : '<span class="dim">Nenhuma build encontrada — abra Jogo para apontar a pasta.</span>';
+  const ed = (App.caps?.editions || []).find((e) => e.id === s.game.edition) || { label: s.game.edition };
+  const up = upscalerCurrentLabel();
+  const qualityShown = s.game.edition === 'X' && s.upscaling.upscaler !== 'title';
+  const q = qualityShown ? ` ${qualityLabel()}` : '';
+  const fg = s.upscaling.frameGen === 'off' ? 'sem frame generation' : fgLabel(s.upscaling.frameGen);
+  const prof = profileOf();
+  const resText = s.game.edition === 'S' ? 'saída do título' : `<b>${dims(s.video.resolution)}</b>`;
+  $('#hero-sub').innerHTML = `<b>${esc(ed.label)}</b> · ${resText} · ${esc(up)}${esc(q)} · ${esc(fg)} · perfil <b>${esc(prof.name)}</b>`;
+  const chips = [
+    ['accent', ed.label],
+    ['', s.game.edition === 'S' ? '720p → 1080p' : dims(s.video.resolution)],
+    ['', up + (qualityShown ? ' · ' + qualityLabel() : '')],
+    ['', fg],
+    ['', s.video.display === 'borderless' ? 'Sem borda' : 'Janela'],
+    ['', `${prof.name}${s.performance.memory !== 'normal' ? ' · mem ' + MEMORY_LABELS[s.performance.memory][0] : ''}`],
+  ];
+  $('#hero-chips').innerHTML = chips.map(([cls, text]) => `<span class="chip ${cls}"><span class="dot"></span>${esc(text)}</span>`).join('');
+  $('#hero-live').classList.toggle('hidden', !App.status?.running);
+}
+function renderEditions() {
+  const list = $('#edition-list');
+  if (!list) return;
+  const s = App.settings;
+  const game = currentGame();
+  const editions = App.caps?.editions || [];
+  list.innerHTML = editions.map((e) => {
+    const bars = Array.from({ length: 4 }, (_, i) => `<i class="${(e.id === 'X' ? i < 4 : i < 2) ? 'on' : ''}"></i>`).join('');
+    return `<button class="choice edition-card ${s.game.edition === e.id ? 'active' : ''}" data-action="set-edition" data-edition="${esc(e.id)}">
+      <div class="ctop"><strong>${esc(e.label)}</strong>${e.recommended ? '<span class="badge green">recomendado</span>' : ''}</div>
+      <span class="cdesc">${esc(e.desc)}</span>
+      <span class="ctag">${esc(e.short)}</span>
+      <div class="meter">${bars}</div>
+      ${game ? `<span class="ctag">${esc(game.title)} v${esc(game.version)}</span>` : ''}
+    </button>`;
+  }).join('') || '<div class="empty">Edições não disponíveis.</div>';
+  const current = editions.find((e) => e.id === s.game.edition);
+  $('#edition-badge').textContent = current?.label || s.game.edition;
+  $('#edition-badge').className = 'badge accent';
+}
+function renderGames() {
+  const list = $('#game-list');
+  if (!list) return;
+  const s = App.settings;
+  const active = currentGame();
+  $('#game-active-label').textContent = active ? `${active.title} · v${active.version}` : 'Nenhuma build selecionada';
+  list.innerHTML = (App.games || []).length
+    ? App.games.map((g) => `<button class="choice ${active && samePath(g.folder, active.folder) ? 'active' : ''}" data-action="pick-game" data-folder="${esc(g.folder)}">
+        <div class="ctop"><strong>${esc(g.title)}</strong><span class="badge">v${esc(g.version)}</span></div>
+        <span class="cdesc mono" style="word-break:break-all">${esc(g.folder)}</span>
+        <span class="ctag">${esc(g.name)}</span>
+      </button>`).join('')
+    : `<div class="empty">${ICON.folder}<b>Nenhuma build detectada</b>Use “Procurar” ou informe a pasta manualmente.</div>`;
+  const input = $('#game-folder-input');
+  if (input && document.activeElement !== input) input.value = s.game.folder || '';
+  const summary = $('#game-summary');
+  if (!active) {
+    summary.innerHTML = `<div class="empty">${ICON.game || ICON.box}<b>Sem build ativa</b>Aponte uma pasta com game_scarlett_master.exe.</div>`;
+  } else {
+    summary.innerHTML = `<div class="facts" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="fact"><span>Título</span><b title="${esc(active.title)}">${esc(active.title)}</b></div>
+      <div class="fact"><span>Versão detectada</span><b class="mono">${esc(active.version)}</b><small>appxmanifest.xml</small></div>
+      <div class="fact"><span>Build</span><b title="${esc(active.name)}">${esc(active.name)}</b></div>
+      <div class="fact"><span>Executável</span><b class="mono">game_scarlett_master.exe</b><small>presente</small></div>
+    </div>
+    <div class="divider"></div>
+    <div class="field"><label>Pasta</label><div class="code">${esc(active.folder)}</div></div>`;
+  }
+  const starts = [
+    { id: 'menu', label: 'Menu principal', desc: 'Abre no menu e espera você.', tag: 'padrão' },
+    { id: 'auto', label: 'Direto ao jogo', desc: 'Pressiona as telas iniciais por você.', tag: '-AutoStart' },
+  ];
+  $('#start-choices').innerHTML = starts.map((x) => `<button class="choice ${s.game.start === x.id ? 'active' : ''}" data-action="set-start" data-start="${x.id}">
+    <div class="ctop"><strong>${x.label}</strong></div><span class="cdesc">${x.desc}</span><span class="ctag">${x.tag}</span>
+  </button>`).join('');
+}
+function lowLatencyState() {
+  const caps = App.caps?.lowLatency || {};
+  const vendor = App.caps?.gpu?.vendor;
+  const fg = App.settings?.upscaling?.frameGen || 'off';
+  const available = !!caps.available;
+  const forced = (vendor === 'nvidia' && fg.startsWith('dlss')) || (vendor === 'intel' && fg.startsWith('xess'));
+  const blocked = vendor === 'amd' && fg === 'fsr';
+  const disabled = !available || forced || blocked;
+  let reason = '';
+  if (!available) reason = 'Baixa latência não é suportada nesta GPU.';
+  else if (forced) reason = 'Ativada automaticamente pelo frame generation.';
+  else if (blocked) reason = 'Indisponível junto do AMD FSR Frame Generation.';
+  return {
+    label: caps.label || 'Baixa latência', kind: caps.kind || '',
+    available, forced, blocked, disabled, reason,
+    checked: available && !blocked && (forced || !!App.settings?.video?.lowLatency),
+  };
+}
+function renderVideo() {
+  const s = App.settings;
+  if (!s) return;
+  const modes = App.caps?.resolutions || [];
+  const editionS = s.game.edition === 'S';
+  const order = ['16:9', '21:9', '32:9'];
+  const groups = {};
+  modes.forEach((m) => { (groups[m.aspect || '16:9'] = groups[m.aspect || '16:9'] || []).push(m); });
+  $('#resolution-list').innerHTML = Object.keys(groups).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((aspect) =>
+    `<div class="res-group"><div class="ghead">${esc(aspect)}</div><div class="res-grid">${groups[aspect].map((m) =>
+      `<button class="res-btn ${!editionS && s.video.resolution === m.value ? 'active' : ''}" data-action="set-resolution" data-res="${esc(m.value)}"
+        title="${editionS ? 'Definida pelo título no Series S; disponível no Series X' : esc(m.value)}" ${editionS ? 'disabled' : ''}>
+        ${m.native ? '<span class="nat"></span>' : ''}<b>${esc(m.short)}</b><span>${esc(dims(m.value))}</span>
+      </button>`).join('')}</div></div>`).join('');
+  const native = modes.find((m) => m.value === s.video.resolution && m.native);
+  const nb = $('#resolution-native-badge');
+  nb.textContent = editionS ? 'Definida pelo título' : (native ? 'Nativo do monitor' : 'Escalonado');
+  nb.className = 'badge ' + (editionS ? 'accent' : (native ? 'green' : 'dim'));
+  let note = 'O HUD do título foi desenhado para 3840×2160: abaixo disso ele pode parecer maior. A flag KLBF_UI_FIT=1 tenta compensar.';
+  if (s.video.resolution === '3840x2160') note = '3840×2160 é o modo nativo do HUD do título e a recomendação do KLBF Lab.';
+  if (String(s.video.resolution).includes('2560x1080') || String(s.video.resolution).includes('3440') || String(s.video.resolution).includes('3840x1600') || String(s.video.resolution).includes('5120') || String(s.video.resolution).includes('3840x1080')) {
+    note += ' Em ultrawide o HUD pode esticar (problema conhecido).';
+  }
+  if (editionS) note = 'No Series S a saída e o preset são definidos pelo título; a flag -Output só é enviada no Series X. Troque para Series X para escolher a resolução.';
+  $('#resolution-note').textContent = note;
+  $('#resolution-subtitle').textContent = editionS
+    ? 'No Series S a saída vem do título; os modos ficam disponíveis no Series X.'
+    : 'Escolha um modo nativo do título. A resolução interna é calculada pelo upscaler.';
+  $$('#display-modes button').forEach((b) => b.classList.toggle('active', b.dataset.display === s.video.display));
+  const sel = $('#monitor-select');
+  const monitors = App.hardware?.monitors || [];
+  sel.innerHTML = '<option value="-1">Automático (principal)</option>' + monitors.map((m) =>
+    `<option value="${m.index}">${esc(m.label)}${m.detail ? ' · ' + esc(m.detail) : ''}</option>`).join('');
+  sel.value = String(s.video.monitor);
+  $('#monitor-note').textContent = s.video.monitor >= 0
+    ? `KLBF_WINDOW_MONITOR=${s.video.monitor} · ordem do Windows.`
+    : 'Ordem do Windows. O principal é o índice 0.';
+  const mult = fgMultiplier();
+  const caps = (App.caps?.fpsCaps || [0]).filter((n) => !n || n / mult >= 15);
+  $('#fps-caps').innerHTML = caps.map((n) =>
+    `<button data-action="set-fps" data-fps="${n}" class="${s.video.fpsCap === n ? 'active' : ''}">${n ? n + ' FPS' + (mult > 1 ? `<span class="tiny dim"> · ${Math.round(n / mult)} render</span>` : '') : 'Sem limite'}</button>`).join('');
+  const ll = lowLatencyState();
+  $('#low-latency-label').textContent = ll.label;
+  $('#low-latency-desc').textContent = ll.reason || 'Reduz o atraso entre o controle e a imagem.';
+  const input = $('#low-latency-input');
+  input.checked = ll.checked;
+  input.disabled = ll.disabled;
+  $('#low-latency-row').classList.toggle('off', !ll.available || ll.blocked);
+  $('#low-latency-help').innerHTML = `<span>${ICON.info}</span><span>${ll.forced ? 'Frame generation de DLSS/XeSS exige a tecnologia de baixa latência da fabricante — ela é ativada automaticamente.' : ll.blocked ? 'O Anti-Lag 2 ainda não funciona junto do FSR Frame Generation. Escolha outro frame generation ou desligue o FG.' : 'Reduz o atraso de entrada sem aumentar o FPS; pode custar alguns quadros. O tipo é escolhido pela GPU.'}</span>`;
+  $('#video-display-chip').innerHTML = `<span class="dot"></span> <b>${s.video.display === 'borderless' ? 'Sem borda' : 'Janela'}</b>`;
+  $('#video-monitor-chip').textContent = s.video.monitor >= 0 ? (monitors.find((m) => m.index === s.video.monitor)?.label || `Monitor ${s.video.monitor + 1}`) : 'Monitor automático';
+  const { w, h } = outputSize();
+  const inner = internalSize();
+  const ratio = Math.round((inner.w * inner.h) / (w * h) * 100);
+  const title = s.upscaling.upscaler === 'title';
+  const fgText = s.upscaling.frameGen === 'off' ? 'Desligado' : fgLabel(s.upscaling.frameGen);
+  const renderCap = s.video.fpsCap ? Math.round(s.video.fpsCap / mult) : 0;
+  const outputFact = editionS
+    ? ['Saída', 'Título', 'definida pelo jogo no Series S']
+    : ['Saída', dims(`${w}×${h}`), title ? 'upscaler interno do título' : '-Output no play.ps1'];
+  const innerFact = editionS
+    ? ['Resolução interna', 'Título', 'preset definido pelo jogo']
+    : title
+      ? ['Resolução interna', dims(`${w}×${h}`), 'Built-in · 1:1']
+      : ['Resolução interna', dims(`${inner.w}×${inner.h}`), `${qualityLabel()} · ${ratio}% dos pixels`];
+  const facts = [
+    outputFact,
+    innerFact,
+    ['Frame generation', mult > 1 ? 'x' + mult : 'off', fgText],
+    ['Teto renderizado', renderCap ? renderCap + ' FPS' : 'Sem limite', s.video.fpsCap ? `de ${s.video.fpsCap} exibidos` : 'taxa do monitor/título'],
+  ];
+  $('#video-summary').innerHTML = facts.map(([k, v, sm]) =>
+    `<div class="fact"><span>${esc(k)}</span><b>${esc(v)}</b><small>${esc(sm)}</small></div>`).join('');
+}
+
+/* ---------- render: upscaling ---------- */
+function renderUpscaling() {
+  const s = App.settings;
+  if (!s) return;
+  const up = s.upscaling;
+  const list = App.caps?.upscalers || [];
+  const glyph = (u) => {
+    if (u.upscaler === 'fsr') return `<i class="amd">FSR</i>`;
+    if (u.upscaler === 'dlss') return `<i class="nvidia">DLSS</i>`;
+    if (u.upscaler === 'xess') return `<i class="intel">XeSS</i>`;
+    return `<i>T</i>`;
+  };
+  $('#upscaler-list').innerHTML = list.map((u) => {
+    const selected = u.upscaler === up.upscaler && (u.upscaler !== 'fsr' || String(u.version) === String(up.fsrVersion));
+    const unavailable = !u.available;
+    const disabledS = u.key === 'title' && s.game.edition === 'S';
+    const badges = [
+      u.recommended ? '<span class="badge green">recomendado</span>' : '',
+      u.experimental ? '<span class="badge yellow">experimental</span>' : '',
+      unavailable || disabledS ? '<span class="badge dim">indisponível</span>' : '',
+    ].join('');
+    return `<button class="choice upscaler-card ${selected ? 'active' : ''}" data-action="set-upscaler"
+      data-upscaler="${esc(u.upscaler)}" ${u.upscaler === 'fsr' ? `data-fsr-version="${esc(u.version)}"` : ''}
+      ${unavailable || disabledS ? 'disabled' : ''} title="${esc(u.note || u.desc)}">
+      <div class="glyph">${glyph(u)}<div><strong>${esc(u.label)}</strong></div></div>
+      <span class="cdesc">${esc(u.desc)}</span>
+      <div class="cfoot">${badges}</div>
+    </button>`;
+  }).join('');
+  const editionS = s.game.edition === 'S';
+  $('#upscaler-chip').textContent = upscalerCurrentLabel()
+    + (!editionS && up.upscaler !== 'title' ? ' · ' + qualityLabel() : '');
+  const rec = list.find((u) => u.key === App.caps?.recommendedUpscaler);
+  $('#upscaler-recommended').textContent = rec ? 'Recomendado: ' + rec.label : 'Compatível';
+  $('#upscaler-hint').textContent = `GPU detectada: ${App.caps?.gpu?.name || '—'}. A DLL escolhida substitui o upscale do caminho FidelityFX do título.`;
+
+  const allowed = App.caps?.quality?.[up.upscaler] || [];
+  if (editionS) {
+    $('#quality-list').innerHTML = `<div class="help">${ICON.info}<span>No Series S o preset de qualidade é definido pelo título, junto da saída. Troque para Series X para escolher o preset.</span></div>`;
+  } else if (!allowed.length) {
+    $('#quality-list').innerHTML = `<div class="help">${ICON.info}<span>O upscaler interno do título não expõe presets de qualidade no KLBF. Escolha um upscaler de GPU para controlar a resolução interna.</span></div>`;
+  } else {
+    $('#quality-list').innerHTML = allowed.map((q) =>
+      `<button class="quality-btn ${up.quality === q ? 'active' : ''}" data-action="set-quality" data-quality="${esc(q)}">
+        <b>${esc(App.caps.qualityLabels[q] || q)}</b><span>${esc(QUALITY_HINT[q] || '')}</span>
+      </button>`).join('');
+  }
+  const { w, h } = outputSize();
+  const inner = internalSize();
+  const ratio = Math.round((inner.w * inner.h) / (w * h) * 100);
+  const title = up.upscaler === 'title';
+  $('#render-preview').innerHTML = editionS
+    ? `<span class="lbl">Resolução interna</span>
+      <span class="big">Título</span>
+      <div class="track"><i style="width:100%;opacity:.4"></i></div>
+      <span class="tiny dim">Definida pelo título no Series S · troque para Series X para controlar</span>`
+    : `<span class="lbl">Resolução interna estimada</span>
+      <span class="big">${dims(inner.w + 'x' + inner.h)}</span>
+      <div class="track"><i style="width:${clamp(ratio, 4, 100)}%"></i></div>
+      <span class="tiny dim">${title ? 'Built-in do título · 1:1' : esc(qualityLabel()) + ' · ' + ratio + '% dos pixels de saída'}</span>`;
+
+  const fgBlocked = title || (up.upscaler === 'fsr' && up.fsrVersion === '2');
+  if (fgBlocked) {
+    $('#fg-list').innerHTML = `<div class="help" style="grid-column:1/-1">${ICON.info}<span>${title ? 'O upscaler interno não fornece os vetores de movimento que o frame generation precisa.' : 'O FSR 2 não aceita frame generation. Use FSR 3.1+ ou 4.'}</span></div>`;
+  } else {
+    const choices = fgChoices().slice().sort((a, b) => (Number(b.requires === up.upscaler)) - (Number(a.requires === up.upscaler)));
+    const off = `<button class="choice ${up.frameGen === 'off' ? 'active' : ''}" data-action="set-fg" data-fg="off">
+      <div class="ctop"><strong>Desligado</strong></div><span class="cdesc">Só os quadros reais.</span><span class="ctag">padrão</span></button>`;
+    const cards = choices.map((f) => {
+      const nativePair = f.requires === up.upscaler;
+      const badges = [nativePair ? '<span class="badge green">nativo</span>' : '<span class="badge yellow">experimental</span>',
+        !nativePair && f.requires ? `<span class="badge dim">${esc(f.requires.toUpperCase())}</span>` : ''].join('');
+      return `<button class="choice ${up.frameGen === f.key ? 'active' : ''}" data-action="set-fg" data-fg="${esc(f.key)}" title="${esc(f.note || '')}">
+        <div class="ctop"><strong>${esc(f.label)}</strong></div><span class="cdesc">${esc(f.note || 'Quadros extras exibidos.')}</span><div class="cfoot">${badges}</div></button>`;
     }).join('');
-    $('console').scrollTop=$('console').scrollHeight;
+    $('#fg-list').innerHTML = off + cards + (choices.length ? '' : `<div class="help" style="grid-column:1/-1">${ICON.info}<span>Nenhuma tecnologia de frame generation compatível com esta GPU foi detectada. O FSR x2 ainda pode ser usado via upscaler FSR.</span></div>`);
+  }
+
+  const checks = list.map((u) => {
+    const disabledS = u.key === 'title' && s.game.edition === 'S';
+    const ok = u.available && !disabledS;
+    const detail = !u.available ? (u.note || 'Não disponível.')
+      : disabledS ? 'Indisponível no Series S; o título define a saída e o preset.'
+      : (u.note || 'Disponível nesta GPU.');
+    return { ok, label: u.label, detail };
+  });
+  checks.push({
+    ok: !fgBlocked && fgChoices().length > 0,
+    label: 'Frame generation',
+    detail: fgBlocked
+      ? (title ? 'O upscaler interno não fornece vetores de movimento.' : 'O FSR 2 não aceita frame generation.')
+      : (fgChoices().length ? fgChoices().map((f) => f.label).join(' · ') : 'Nenhuma opção disponível.'),
+  });
+  const ll = lowLatencyState();
+  checks.push({ ok: ll.available && !ll.blocked, label: 'Baixa latência', detail: ll.reason || ll.label });
+  $('#upscaler-compat').innerHTML = checks.map((c) => checkItem(c.ok, c.label, c.detail)).join('');
+}
+function checkItem(ok, label, detail) {
+  return `<div class="check-item ${ok ? 'ok' : 'bad'}"><span class="mark">${ok ? '✓' : '!'}</span><div class="txt"><strong>${esc(label)}</strong><small title="${esc(detail)}">${esc(detail)}</small></div></div>`;
+}
+
+/* ---------- render: performance ---------- */
+function renderPerformance() {
+  const s = App.settings;
+  if (!s) return;
+  const perf = s.performance;
+  const profiles = App.catalog?.profiles || {};
+  $('#profile-list').innerHTML = Object.entries(profiles).map(([key, p]) => `<button class="choice profile-card ${perf.profile === key ? 'active' : ''}" data-action="set-profile" data-profile="${esc(key)}">
+    <span class="profile-tag">${esc(p.tag || '')}</span>
+    <span class="pname">${esc(p.name)}</span>
+    <span class="pdesc">${esc(p.desc)}</span>
+    <span class="pflags">${esc((p.on || []).map((x) => x.replace(/^(KLBF|VICTORY)_/, '')).join(' · ') || 'sem flags extras')}</span>
+  </button>`).join('');
+  $('#profile-badge').textContent = profileOf().tag || 'perfil';
+  $('#perf-chip').textContent = profileOf().name;
+  $('#memory-list').innerHTML = Object.entries(MEMORY_LABELS).map(([key, [label, hint]]) =>
+    `<button data-action="set-memory" data-memory="${key}" class="${perf.memory === key ? 'active' : ''}">${label}<span class="tiny dim"> · ${hint}</span></button>`).join('');
+
+  $('#performance-toggles').innerHTML = [
+    toggleRow('performance.hooks', 'Hooks de memória', 'Acelera a gestão de memória, mas pode mostrar textura antiga por um instante.', perf.hooks, false, '<span class="badge yellow">experimental</span>'),
+    toggleRow('performance.texTrim', 'Trim de texturas', 'Devolve páginas de textura quando a RAM fica baixa. Requer hooks.', perf.texTrim, !perf.hooks, ''),
+    toggleRow('performance.rayTracing', 'Ray tracing do título', 'Melhora a luz; muito mais pesado. Use apenas para comparar.', perf.rayTracing, false, '<span class="badge red">pesado</span>'),
+    toggleRow('performance.lowPerf', 'Preset baixo desempenho', 'Reduz render scale, distância, culling, veículos e sombras.', perf.lowPerf, false, '<span class="badge cyan">preset</span>'),
+  ].join('');
+
+  const exp = App.catalog?.experimental || {};
+  $('#experimental-list').innerHTML = Object.entries(exp).map(([key, meta]) => {
+    const checked = !!perf.experimental[key];
+    const disabled = key === 'heapSkipVerify' && !perf.experimental.heapSkip;
+    return `<div class="exp-item ${disabled ? 'off' : ''}">
+      <div class="copy">
+        <strong>${esc(meta.label)} <code>${esc(meta.switch)}</code></strong>
+        <small>${esc(meta.desc)}</small>
+      </div>
+      <label class="switch"><input type="checkbox" data-set="performance.experimental.${key}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}><span class="track"></span></label>
+    </div>`;
+  }).join('') || `<div class="empty">Nenhuma flag experimental exposta pelo runtime.</div>`;
+
+  renderFlags();
+  const ta = $('#launch-options');
+  if (ta && document.activeElement !== ta) ta.value = perf.launchOptions || '';
+}
+function toggleRow(path, label, desc, checked, disabled, badge) {
+  return `<div class="toggle-row ${disabled ? 'off' : ''}">
+    <div class="copy"><strong>${esc(label)} ${badge || ''}</strong><small>${esc(desc)}</small></div>
+    <label class="switch"><input type="checkbox" data-set="${path}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}><span class="track"></span></label>
+  </div>`;
+}
+function renderFlags() {
+  const host = $('#flag-list');
+  if (!host || !App.settings) return;
+  const opts = App.catalog?.options || [];
+  const kw = App.flagFilter.trim().toLowerCase();
+  const flags = App.settings.performance.flags || {};
+  const profile = profileOf();
+  const onProfile = new Set(profile.on || []);
+  const isManual = (k) => Object.prototype.hasOwnProperty.call(flags, k);
+  const isRemoved = (k) => onProfile.has(k) && isManual(k) && (flags[k] === '' || flags[k] === null || flags[k] === undefined);
+  const isOn = (k) => isManual(k) ? !isRemoved(k) : onProfile.has(k);
+  const filtered = opts.filter((o) => !kw || `${o.k} ${o.label} ${o.desc} ${o.v} ${o.tier}`.toLowerCase().includes(kw));
+  host.innerHTML = filtered.map((o) => {
+    const on = isOn(o.k);
+    const risk = o.risk === 'safe' ? '<span class="badge green">segura</span>' : '<span class="badge yellow">experimental</span>';
+    const origin = isRemoved(o.k) ? '<span class="badge red">removida do perfil</span>'
+      : (onProfile.has(o.k) ? (isManual(o.k) ? '<span class="badge dim">manual</span>' : '<span class="badge dim">perfil</span>') : '');
+    return `<div class="flag-item">
+      <div class="copy">
+        <strong>${esc(o.label)} ${risk} ${origin}</strong>
+        <small>${esc(o.desc)}</small>
+        <code title="${esc(o.k)}=${esc(o.v)}">${esc(o.k)}=${esc(o.v)}</code>
+      </div>
+      <label class="switch"><input type="checkbox" data-action="toggle-option" data-key="${esc(o.k)}" ${on ? 'checked' : ''}><span class="track"></span></label>
+    </div>`;
+  }).join('') || `<div class="flag-item empty-state">Nenhuma flag corresponde a “${esc(App.flagFilter)}”.</div>`;
+  const manualCount = Object.keys(flags).filter((k) => !isRemoved(k)).length;
+  const effectiveSet = new Set([...onProfile].filter((k) => !isRemoved(k)));
+  Object.keys(flags).forEach((k) => { if (!isRemoved(k)) effectiveSet.add(k); });
+  $('#flag-count').textContent = `${effectiveSet.size} efetiva(s) · ${manualCount} manual(is) · ${opts.length} no catálogo${kw ? ' · filtro aplicado' : ''}`;
+}
+
+/* ---------- prévia do comando ---------- */
+function computeLowLatencyKind() {
+  const s = App.settings;
+  const vendor = App.caps?.gpu?.vendor;
+  const fg = s.upscaling.frameGen;
+  const wants = !!s.video.lowLatency;
+  if (vendor === 'nvidia') return fg.startsWith('dlss') || wants ? 'reflex' : '';
+  if (vendor === 'intel') return fg.startsWith('xess') || wants ? 'xell' : '';
+  if (vendor === 'amd') return fg === 'fsr' ? '' : (wants ? 'antilag' : '');
+  return '';
+}
+function previewTokens() {
+  const s = App.settings;
+  if (!s) return [];
+  const g = s.game, v = s.video, u = s.upscaling, p = s.performance;
+  const out = [];
+  if (g.folder) out.push('-Game', g.folder);
+  if (g.edition === 'S') {
+    out.push('-Fsr');
+  } else {
+    if (u.upscaler !== 'title') out.push('-FsrX', '-FsrQuality', u.quality);
+    out.push('-Output', v.resolution);
+  }
+  if (u.upscaler === 'fsr') out.push('-FsrVersion', u.fsrVersion);
+  else if (u.upscaler === 'dlss') out.push('-Dlss', '-DlssModel', u.dlssModel);
+  else if (u.upscaler === 'xess') out.push('-Xess');
+  const fsrPath = g.edition === 'S' || ['fsr', 'dlss', 'xess'].includes(u.upscaler);
+  if (fsrPath && u.frameGen !== 'off') {
+    if (u.frameGen === 'fsr') out.push('-FrameGen');
+    else if (/^dlss(\d)$/.test(u.frameGen)) out.push('-DlssFrames', u.frameGen.slice(4));
+    else if (/^xess(\d)$/.test(u.frameGen)) out.push('-XessFrames', u.frameGen.slice(4));
+  }
+  if (v.fpsCap) out.push('-FpsCap', String(v.fpsCap));
+  const ll = computeLowLatencyKind();
+  if (ll) out.push('-LowLatency', ll);
+  if (p.hooks) out.push('-Hooks');
+  if (p.texTrim && p.hooks) out.push('-TexTrim');
+  if (p.memory === 'light' || p.memory === 'verylight') out.push('-Memory', p.memory);
+  if (p.lowPerf) out.push('-LowPerf');
+  if (p.rayTracing) out.push('-RayTracing');
+  for (const [key, meta] of Object.entries(App.catalog?.experimental || {})) {
+    if (p.experimental[key]) out.push(meta.switch);
+  }
+  if (g.start === 'auto') out.push('-AutoStart');
+  return out;
+}
+function renderCommand() {
+  const host = $('#command-preview');
+  if (!host) return;
+  const tokens = previewTokens();
+  const quoted = (t) => (/\s/.test(t) ? `"${t}"` : t);
+  App.lastCommandText = 'play.ps1 ' + tokens.map(quoted).join(' ');
+  host.innerHTML = '<span class="sw">play.ps1</span> ' + tokens.map((t, i) => {
+    const q = quoted(t);
+    return (t.startsWith('-') || i === 0) ? `<span class="sw">${esc(q)}</span>` : `<span class="${/^[A-Za-z]:\\/.test(t) ? 'game' : 'val'}">${esc(q)}</span>`;
+  }).join(' ');
+  const bench = App.settings?.bench || {};
+  host.innerHTML += `\n<span class="dim"># benchmark: + -Bench -BenchLength ${esc(bench.length || 'Short')} -BenchPlayer ${esc(bench.player || 'anonymous')}</span>`;
+  const extra = String(App.settings?.performance?.launchOptions || '').trim();
+  if (extra) host.innerHTML += `\n<span class="dim"># env: ${esc(extra)}</span>`;
+}
+
+/* ---------- render: benchmark ---------- */
+function renderBench() {
+  const s = App.settings;
+  if (!s) return;
+  const lengths = [['Short', '5 min'], ['Medium', '15 min'], ['Long', '30 min'], ['Marathon', '60 min']];
+  $('#bench-lengths').innerHTML = lengths.map(([k, t]) =>
+    `<button data-action="set-bench-length" data-length="${k}" class="${s.bench.length === k ? 'active' : ''}">${k}<span class="tiny dim"> · ${t}</span></button>`).join('');
+  const player = $('#bench-player');
+  if (player && document.activeElement !== player) player.value = s.bench.player || '';
+  $('#bench-mode-chip').textContent = `${s.bench.length} · ${(lengths.find(([k]) => k === s.bench.length) || ['', '5 min'])[1]}`;
+  renderBenchSummary();
+}
+function renderBenchSummary() {
+  const latest = (App.cards || [])[0];
+  const stats = $$('#bench-summary .bench-stat b');
+  if (stats.length === 4) {
+    stats[0].textContent = latest ? fmtNum(latest.avg) : '—';
+    stats[1].textContent = latest ? fmtNum(latest.low1) : '—';
+    stats[2].textContent = latest ? fmtNum(latest.shown) : '—';
+    stats[3].textContent = latest ? fmtInt(latest.freezes) : '—';
+  }
+  const cache = App.preflight?.cache || {};
+  const ready = !!cache.ready;
+  const box = $('#bench-ready');
+  if (box) {
+    box.classList.toggle('bad', !ready);
+    box.querySelector('.ring').innerHTML = ready ? ICON.check : ICON.alert;
+    box.querySelector('.txt strong').textContent = ready ? 'Cache de shaders pronto' : 'Cache ainda frio';
+    box.querySelector('.txt small').textContent = ready
+      ? `${fmtInt(cache.effects)} efeitos preparados · benchmark completo disponível`
+      : `${fmtInt(cache.effects)} efeitos · acima de 1.000 para o bench completo`;
+  }
+  const count = (App.cards || []).length;
+  $('#bench-cards-count').textContent = `${count} cartão(s) salvo(s) em bench-results/`;
+  $('#home-cards-count').textContent = count ? `${count} resultado(s) medido(s)` : 'Cartões do KLBF Lab Bench';
+  const nav = $('#bench-count');
+  if (nav) nav.textContent = String(count);
+}
+function renderCards(target, detailed = false) {
+  const host = $(target);
+  if (!host) return;
+  const cards = App.cards || [];
+  if (!cards.length) {
+    host.innerHTML = `<div class="empty">${ICON.chart}<b>Nenhum cartão ainda</b>Rode o benchmark para medir FPS médio, 1% low, quadros exibidos e freezes.</div>`;
+    return;
+  }
+  const head = `<div class="result-row result-head">
+    <span>Sessão</span><span style="text-align:right">Médio</span><span style="text-align:right">1% low</span>
+    <span class="col-shown" style="text-align:right">Exibido</span><span class="col-freeze" style="text-align:right">Freezes</span>
+    <span style="text-align:right">VRAM</span><span></span>
+  </div>`;
+  const rows = cards.map((c) => `<div class="result-row">
+    <div class="result-name">
+      <strong>${esc(c.player || 'anônimo')}${c.vram_gb ? '' : ''}</strong>
+      <small title="${esc(c.serial || '')}">${fmtDate(c.date)}${c.version ? ' · ' + esc(c.version) : ''}${c.duration_s ? ' · ' + Math.round(c.duration_s / 60) + ' min' : ''}</small>
+    </div>
+    <div class="result-num hi">${fmtNum(c.avg)}<small>avg</small></div>
+    <div class="result-num">${fmtNum(c.low1)}<small>1% low</small></div>
+    <div class="result-num col-shown">${fmtNum(c.shown)}<small>shown</small></div>
+    <div class="result-num col-freeze">${fmtInt(c.freezes)}<small>freezes</small></div>
+    <div class="result-num">${c.vram_gb ? fmtNum(c.vram_gb, 1) : '—'}<small>GB VRAM</small></div>
+    <div class="result-actions"><span class="mini-badge" title="${esc(c.gpu || c.experimental || 'Benchmark')}">BM</span></div>
+  </div>`).join('');
+  host.innerHTML = head + rows;
+}
+
+/* ---------- render: logs ---------- */
+function renderLogs() {
+  const cfg = App.logs?.config || {};
+  $('#log-toggles').innerHTML = LOG_KINDS.map((x) => `<div class="log-toggle">
+    <div class="copy"><strong>${x.label}</strong><small>${x.desc}</small></div>
+    <label class="switch"><input type="checkbox" data-log-kind="${x.k}" ${cfg[x.k] ? 'checked' : ''}><span class="track"></span></label>
+  </div>`).join('');
+  const sessions = App.logs?.sessions || {};
+  const total = LOG_KINDS.reduce((n, x) => n + (sessions[x.k] || []).length, 0);
+  $('#logs-summary').textContent = total ? `${total} arquivo(s) em logs/` : 'Nenhum arquivo gravado ainda';
+  if (!total) {
+    $('#log-sessions').innerHTML = `<div class="empty">${ICON.box}<b>Nenhuma sessão gravada</b>Ative pelo menos uma categoria e inicie o jogo.</div>`;
+    return;
+  }
+  $('#log-sessions').innerHTML = LOG_KINDS.map((x) => {
+    const files = sessions[x.k] || [];
+    if (!files.length) return '';
+    return `<div class="session-group">
+      <div class="ghead"><strong>${x.label}</strong><span class="badge ${cfg[x.k] ? 'green' : 'dim'}">${cfg[x.k] ? 'ativo' : 'desligado'}</span></div>
+      ${files.slice(0, 8).map((f) => `<div class="session-row">
+        ${ICON.box}
+        <span class="name" title="${esc(f.name)}">${esc(f.name)}</span>
+        <span class="meta">${fmtDate(new Date(f.mtime * 1000).toISOString())} · ${fmtBytes(f.size)}</span>
+        <a href="/api/logs/file?kind=${encodeURIComponent(x.k)}&name=${encodeURIComponent(f.name)}">baixar</a>
+      </div>`).join('')}
+      ${files.length > 8 ? `<div class="session-row"><span class="meta">+ ${files.length - 8} arquivo(s) antigo(s)</span></div>` : ''}
+    </div>`;
+  }).join('') || `<div class="empty">Sem arquivos.</div>`;
+}
+
+/* ---------- render: sistema ---------- */
+function renderSystem() {
+  const hw = App.hardware || {};
+  const caps = App.caps || {};
+  const l = App.launcher || {};
+  const game = currentGame();
+  const facts = [
+    ['GPU', hw.gpu || '—', `${caps.gpu?.vendor || ''} ${caps.gpu?.generation || ''}`.trim()],
+    ['VRAM', hw.gpu_vram ? hw.gpu_vram + ' GB' : '—', caps.gpu?.vram ? caps.gpu.vram + ' GB detectados' : ''],
+    ['Driver', hw.gpu_driver || '—', 'versão do driver'],
+    ['CPU', hw.cpu || '—', hw.cores ? `${hw.cores}C / ${hw.threads}T` : ''],
+    ['Memória RAM', hw.ram_gb ? hw.ram_gb + ' GB' : '—', 'física'],
+    ['Tela', hw.width ? dims(`${hw.width}x${hw.height}`) : '—', hw.hz ? hw.hz + ' Hz' : ''],
+    ['Sistema', hw.os || '—', 'Windows'],
+    ['Monitores', String((hw.monitors || []).length), (hw.monitors || []).map((m) => m.detail).filter(Boolean).join(' · ')],
+    ['Adapters', String((hw.gpus || []).length), (hw.gpus || []).join(' · ')],
+  ];
+  $('#system-facts').innerHTML = facts.map(([k, v, sm]) =>
+    `<div class="fact"><span>${esc(k)}</span><b title="${esc(v)}">${esc(v)}</b><small title="${esc(sm)}">${esc(sm || ' ')}</small></div>`).join('');
+  $('#system-hw-summary').textContent = `${hw.gpu || 'GPU'} · ${hw.cpu || 'CPU'}`;
+  $('#system-vendor').textContent = `${caps.gpu?.generation || caps.gpu?.vendor || 'GPU'}`;
+  $('#system-versions').innerHTML = [
+    ['Launcher', l.version || '—', 'backend Python'],
+    ['Runtime KLBF', l.runtime || '—', 'pasta do runtime'],
+    ['Jogo', game ? 'v' + game.version : 'não detectado', game ? game.name : ''],
+    ['Porta local', String(l.port || 8765), '127.0.0.1'],
+    ['Configuração', App.settings?.performance?.profile || '—', 'perfil ativo'],
+    ['Schema', '2.0', 'launcher-settings.json'],
+  ].map(([k, v, sm]) => `<div class="fact"><span>${esc(k)}</span><b title="${esc(v)}">${esc(v)}</b><small>${esc(sm)}</small></div>`).join('');
+  const comps = [
+    ['agility', 'Agility SDK (D3D12Core)'],
+    ['ffx', 'FidelityFX / FSR'],
+    ['streamline', 'NVIDIA Streamline / DLSS'],
+    ['xess', 'Intel XeSS'],
+  ];
+  $('#system-components').innerHTML = comps.map(([key, label]) => {
+    const ok = !!App.components[key];
+    return `<div class="component-row ${ok ? 'ok' : ''}"><span class="dot"></span><span class="name">${label}</span><span class="state">${ok ? 'presente' : 'será baixado no primeiro start'}</span></div>`;
+  }).join('');
+  const paths = [
+    ['Config', App.paths.settings],
+    ['Runtime', App.paths.runtime],
+    ['Cache', App.paths.cache],
+    ['Logs', App.paths.logs],
+    ['Jogo', game?.folder],
+  ].filter(([, v]) => v);
+  $('#system-paths').innerHTML = paths.map(([k, v]) =>
+    `<div class="path-row"><span class="k">${esc(k)}</span><code title="${esc(v)}">${esc(v)}</code>
+      <button class="icon-btn" data-action="copy-text" data-text="${esc(v)}" title="Copiar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button></div>`).join('') || '<div class="empty">Caminhos indisponíveis.</div>';
+}
+
+/* ---------- status ao vivo ---------- */
+function consoleHtml(lines) {
+  if (!lines || !lines.length) {
+    return `<div class="empty">${ICON.info}<b>Sem linhas ainda</b>O log da sessão aparece aqui.</div>`;
+  }
+  return lines.slice(-60).map((line) => {
+    let cls = '';
+    if (/error|failed|exception|device removed|0x[0-9a-f]{8}|crash|fatal/i.test(line)) cls = 'err';
+    else if (/warn|stutter|emergency|refused|mismatch|slow/i.test(line)) cls = 'warn';
+    else if (/fps|memory|card|gpu|KLBF summary|bench|upscal|frame generation/i.test(line)) cls = 'ok';
+    return `<div class="log-line ${cls}">${esc(line)}</div>`;
+  }).join('');
+}
+function setConsole(selector, html, signature) {
+  const el = $(selector);
+  if (!el) return;
+  const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+  if (el.dataset.sig === signature) return;
+  el.dataset.sig = signature;
+  el.innerHTML = html;
+  if (nearBottom) el.scrollTop = el.scrollHeight;
+}
+function drawChart(values) {
+  const canvas = $('#fps-chart');
+  if (!canvas) return;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  const dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(180,156,255,.07)';
+  ctx.lineWidth = 1;
+  for (let i = 1; i <= 3; i++) {
+    const y = (h / 4) * i;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+  const points = (values || []).map(Number).filter((n) => Number.isFinite(n) && n > 0);
+  if (points.length < 2) {
+    ctx.fillStyle = 'rgba(167,159,186,.5)';
+    ctx.font = '10px "Cascadia Code", monospace';
+    ctx.fillText(points.length ? 'coletando…' : 'sem dados de FPS', 10, h - 10);
+    return;
+  }
+  const max = Math.max(60, ...points) * 1.12;
+  const x = (i) => 8 + (i / (points.length - 1)) * (w - 16);
+  const y = (v) => h - 8 - (v / max) * (h - 20);
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, 'rgba(180,156,255,.3)');
+  grad.addColorStop(1, 'rgba(180,156,255,0)');
+  ctx.beginPath();
+  points.forEach((v, i) => { i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)); });
+  ctx.lineTo(x(points.length - 1), h);
+  ctx.lineTo(x(0), h);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+  const stroke = ctx.createLinearGradient(0, 0, w, 0);
+  stroke.addColorStop(0, 'rgba(139,108,245,.85)');
+  stroke.addColorStop(1, 'rgba(216,204,255,.95)');
+  ctx.beginPath();
+  points.forEach((v, i) => { i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)); });
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 1.7;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  const lastX = x(points.length - 1), lastY = y(points[points.length - 1]);
+  ctx.beginPath();
+  ctx.arc(lastX, lastY, 2.4, 0, Math.PI * 2);
+  ctx.fillStyle = '#e3d9ff';
+  ctx.shadowColor = 'rgba(180,156,255,.9)';
+  ctx.shadowBlur = 8;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+function applyStatus(s, first = false) {
+  if (!s) return;
+  const wasRunning = App.prevRunning;
+  App.status = s;
+  const running = !!s.running;
+  const bench = s.mode === 'bench';
+  const pill = $('#status-pill');
+  if (pill) {
+    pill.className = 'pill';
+    if (running) pill.classList.add('ok');
+    else if (s.exit !== null && s.exit !== undefined && s.exit !== 0) pill.classList.add('err');
+    pill.innerHTML = `<span class="dot"></span>${running ? (bench ? 'Benchmark ativo' : 'Em execução') : 'Pronto'}`;
+  }
+  $('#hero-live')?.classList.toggle('hidden', !running);
+  $('#stop-btn')?.classList.toggle('hidden', !running);
+  const fpsPoints = (s.fps || []).map((x) => Number(x.fps)).filter((n) => Number.isFinite(n) && n > 0);
+  const metricFps = Number(s.metrics?.fps || 0);
+  if (!fpsPoints.length && metricFps) fpsPoints.push(metricFps);
+  if (fpsPoints.length) App.chart = fpsPoints.slice(-90);
+  drawChart(App.chart);
+  const lastFps = metricFps || fpsPoints[fpsPoints.length - 1] || 0;
+  const orbFps = $('#orb-fps');
+  if (orbFps) orbFps.textContent = lastFps ? String(Math.round(lastFps)) : '—';
+  const hz = Number(App.hardware?.hz || 0) || 60;
+  $('#orb')?.style.setProperty('--pct', lastFps ? clamp(Math.round((lastFps / hz) * 100), 0, 100) : 0);
+  const copy = $('#orb-copy');
+  copy?.classList.toggle('running', running);
+  $('#session-state').textContent = running ? (bench ? 'Benchmark em andamento' : 'Em execução') : (wasRunning === true ? 'Sessão encerrada' : 'Em espera');
+  const fg = s.framegen ? ` · ${fmtNum(s.framegen.real)} real → ${fmtNum(s.framegen.presented)} exibidos` : '';
+  const draws = (s.fps || []).slice(-1)[0]?.draws;
+  $('#session-sub').innerHTML = running
+    ? `${fmtUptime(s.uptime)} de sessão${draws ? ' · <b>' + draws + '</b> draws' : ''}${fg}${s.firstRun ? ' · <b>preparando shaders</b>' : ''}`
+    : (s.log ? `Último log: <b>${esc(s.log)}</b>` : 'Nenhuma sessão ativa.');
+  const m = s.metrics;
+  const vramTotal = Number(App.caps?.gpu?.vram || 0) * 1024;
+  const ramTotal = Number(App.hardware?.ram_gb || 0) * 1024;
+  const vals = [
+    ['#vram-val', '#vram-bar', m?.vram_mb, vramTotal],
+    ['#ram-val', '#ram-bar', m?.ram_mb, ramTotal],
+    ['#shared-val', '#shared-bar', m?.shared_mb, vramTotal || 8192],
+  ];
+  vals.forEach(([vsel, bsel, mb, total]) => {
+    const $v = $(vsel), $b = $(bsel);
+    if ($v) $v.textContent = mb === undefined || mb === null ? '—' : `${fmtInt(mb)} MB`;
+    if ($b) $b.style.width = mb && total ? clamp((Number(mb) / total) * 100, 0, 100).toFixed(0) + '%' : '0%';
+  });
+  const html = consoleHtml(s.lines);
+  const sig = `${(s.lines || []).length}:${(s.lines || []).slice(-1)[0]?.length || 0}:${s.log || ''}`;
+  setConsole('#home-console', html, sig);
+  setConsole('#logs-console', html, sig);
+  if ($('#console-tail')) $('#console-tail').textContent = s.log || 'Sem leitura';
+  if ($('#home-log-name')) $('#home-log-name').textContent = s.log || 'Aguardando o jogo';
+  const live = $('#console-live-state');
+  if (live) {
+    live.classList.toggle('on', running);
+    live.innerHTML = `<i></i> ${running ? 'ao vivo' : 'parado'}`;
+  }
+  $('#console-live')?.classList.toggle('ok', running);
+  renderHeader();
+  renderLaunchState();
+  if (s.firstRun && !App.firstRunNotified) {
+    App.firstRunNotified = true;
+    toast('Primeira execução: os shaders estão sendo preparados. O benchmark completo só fica disponível com o cache pronto.', 'warn', 7000);
+  }
+  if (wasRunning === true && !running) {
+    setTimeout(() => {
+      refreshCards(true);
+      refreshLogs();
+      api('/api/preflight').then((p) => { App.preflight = p; renderBenchSummary(); }).catch(() => {});
+    }, 1000);
+  }
+  App.prevRunning = running;
+}
+async function pollStatus() {
+  if (App.polling || document.hidden) return;
+  App.polling = true;
+  try {
+    const s = await api('/api/status');
+    applyStatus(s);
+    App.offlineShown = false;
+  } catch (err) {
+    if (!App.offlineShown) {
+      App.offlineShown = true;
+      const pill = $('#status-pill');
+      if (pill) { pill.className = 'pill err'; pill.innerHTML = '<span class="dot"></span>Backend offline'; }
+      toast('Backend não respondeu. Verifique se o launcher continua aberto.', 'error', 6000);
+    }
+  } finally {
+    App.polling = false;
   }
 }
-async function poll(){
-  try{renderStatus(await api('/api/status'))}catch(e){}
-}
-async function start(mode){
-  try{
-    const r=await api('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({mode,options:optionsText(),profile:active,
-        preset:$('preset').value,presetS:$('preset').value==='S',fg:$('fg').checked})});
-    if(r.firstRun){$('toast').textContent='Primeira execução: preparando shaders';$('toast').classList.add('show');
-      setTimeout(()=>{$('toast').classList.remove('show');$('toast').textContent='Copiado'},3500)}
-    lastLines=0;poll();
-  }catch(e){alert('Falha ao iniciar: '+e.message)}
-}
-$('preset').onchange=async()=>{
-  try{await api('/api/preset',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({preset:$('preset').value})})}catch(e){}
-};
-$('play').onclick=()=>start('play');
-$('bench').onclick=()=>start('bench');
-$('stop').onclick=async()=>{await api('/api/stop',{method:'POST'});poll()};
-$('copy').onclick=async()=>{
-  const t=optionsText();
-  try{await navigator.clipboard.writeText(t)}catch{
-    const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
-    document.execCommand('copy');a.remove()}
-  $('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1500);
-};
-$('reset').onclick=()=>{loadProfile();renderFlags();renderOut();syncDisplay()};
 
-(async()=>{
-  const [o,h,c]=await Promise.all([api('/api/options'),api('/api/hardware'),api('/api/cards')]);
-  OPTIONS=o.options;PROFILES=o.profiles;BASE=o.base;NOTES=o.notes||[];CARDS=c.slice(-12);
-  $('gpu').textContent=h.gpu;$('cpu').textContent=(Array.isArray(h.cpu)?h.cpu[0]:h.cpu)||'—';$('ram').textContent=h.ram_gb+' GB';
-  loadProfile();renderAll();loadLogConfig();poll();setInterval(poll,1200);setInterval(loadLogConfig,5000);
-})();
+window.addEventListener('resize', debounce(() => drawChart(App.chart), 120));
+window.addEventListener('hashchange', () => {
+  const name = (location.hash || '').replace('#', '');
+  if (name && $('#view-' + name)) setView(name);
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollStatus(); });
+
+init();
+
+
+
 </script>
 </body>
 </html>
