@@ -164,6 +164,15 @@ code{font-family:ui-monospace,Menlo,monospace;background:#05080d;padding:1px 5px
       <div class="hw"><span>CPU</span><span id="cpu">…</span></div>
       <div class="hw"><span>RAM</span><span id="ram">…</span></div>
     </div>
+    <div class="card">
+      <h2>Logs (salvar quando ligado)</h2>
+      <div class="switch"><span>Somente erros</span><input type="checkbox" data-log="errors"></div>
+      <div class="switch"><span>Eventos importantes</span><input type="checkbox" data-log="events"></div>
+      <div class="switch"><span>Métricas (RAM/VRAM/CPU/GPU)</span><input type="checkbox" data-log="metrics"></div>
+      <div class="switch"><span>Geral (tudo)</span><input type="checkbox" data-log="general"></div>
+      <p class="note">Cada tipo vai para <code>logs/&lt;tipo&gt;/</code>, um arquivo por sessão. Desligados não gravam nada.</p>
+      <div id="logSessions"></div>
+    </div>
   </div>
 
   <!-- COLUNA 2 -->
@@ -284,6 +293,37 @@ function drawChart(data){
   x.fillStyle=g;x.fill();
 }
 
+function renderLogSessions(data){
+  const el=$('logSessions'); if(!el) return;
+  const kinds=['errors','events','metrics','general'];
+  const names={errors:'erros',events:'eventos',metrics:'métricas',general:'geral'};
+  let html='';
+  for(const k of kinds){
+    const list=(data&&data[k])||[];
+    if(!list.length) continue;
+    html+=`<div style="margin-top:10px"><b style="font-size:11px;color:var(--muted)">${names[k]}</b>`;
+    for(const f of list.slice(0,4)){
+      html+=`<div class="hw"><span style="font-size:10px">${f.name}</span>
+        <a href="/api/logs/file?kind=${k}&name=${encodeURIComponent(f.name)}"
+           style="font-size:10px;color:var(--accent)">baixar (${(f.size/1024).toFixed(0)} KB)</a></div>`;
+    }
+    html+='</div>';
+  }
+  el.innerHTML=html||'<p class="note">Nenhuma sessão gravada ainda.</p>';
+}
+async function loadLogConfig(){
+  try{
+    const cfg=await api('/api/logs-config');
+    document.querySelectorAll('#flags input[data-log], input[data-log]').forEach(el=>{
+      el.checked=!!cfg[el.dataset.log];
+      el.onchange=()=>api('/api/logs-config',{method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({[el.dataset.log]:el.checked})});
+    });
+    renderLogSessions(await api('/api/logs'));
+  }catch(e){}
+}
+
 let lastLines=0;
 function renderStatus(s){
   $('dot').className='dot'+(s.running?' live':'');
@@ -333,7 +373,7 @@ $('reset').onclick=()=>{loadProfile();renderFlags();renderOut();syncDisplay()};
   const [o,h,c]=await Promise.all([api('/api/options'),api('/api/hardware'),api('/api/cards')]);
   OPTIONS=o.options;PROFILES=o.profiles;BASE=o.base;NOTES=o.notes||[];CARDS=c.slice(-12);
   $('gpu').textContent=h.gpu;$('cpu').textContent=(Array.isArray(h.cpu)?h.cpu[0]:h.cpu)||'—';$('ram').textContent=h.ram_gb+' GB';
-  loadProfile();renderAll();poll();setInterval(poll,1200);
+  loadProfile();renderAll();loadLogConfig();poll();setInterval(poll,1200);setInterval(loadLogConfig,5000);
 })();
 </script>
 </body>

@@ -20,9 +20,13 @@ LOGDIR = os.path.join(os.environ.get("KLBF_HOME", os.path.expanduser("~/Saved Ga
 CARDS = os.path.join(KLBF, "bench-results")
 PROFILE = os.path.join(ROOT, "active-profile.json")
 PORT = int(os.environ.get("LAUNCHER_PORT", "8765"))
+LOGROOT = os.path.join(ROOT, "logs")
+LOGCONFIG = os.path.join(ROOT, "log-config.json")
+LOGKINDS = ("errors", "events", "metrics", "general")
 
-_state = {"proc": None, "mode": "", "started": None, "cmd": "", "log": ""}
+_state = {"proc": None, "mode": "", "started": None, "cmd": "", "log": "", "session": ""}
 _lock = threading.Lock()
+_log_state = {"enabled": False, "files": {}, "offset": 0, "path": "", "session": "", "last_sample": 0, "cpu_prev": None}
 
 OPTIONS = [
     {"k":"KLBF_TEXTURE_SHARE","v":"40","risk":"safe","tier":"geral",
@@ -103,6 +107,168 @@ def options_for(profile, overrides=None):
     return " ".join(f"{k}={v}" for k, v in d.items() if v != "")
 
 
+# ---------------- Coletores de log ----------------
+
+def logs_config():
+    cfg = {k: False for k in LOGKINDS}
+    try:
+        if os.path.exists(LOGCONFIG):
+            cfg.update(json.load(open(LOGCONFIG, encoding="utf-8-sig")))
+    except Exception:
+        pass
+    return cfg
+
+
+def save_logs_config(cfg):
+    json.dump({k: bool(cfg.get(k, False)) for k in LOGKINDS},
+              open(LOGCONFIG, "w", encoding="utf-8"), indent=2)
+
+
+ERROR_RE = re.compile(
+    r'ERROR|first-chance|unhandled exception|host GPU failure|device removed|'
+    r'exit code -|0xc0000005|0x8007000E|0x80070057|E_OUTOFMEMORY|E_INVALIDARG|'
+    r'a read of the title\'s failed|emergency reclaim', re.I)
+
+EVENT_RE = re.compile(
+    r'KLBF summary \||KLBF Lab Bench|bench finished|title suspended|'
+    r'upscaler choice|frame generation|shader|pipelines pending|'
+    r'memory housekeeping: card|texture blocks|texture trim|slot evict|'
+    r'console |profile |Settings:|saves backed up|cache ready|'
+    r'first start|pre-release|component|installed|downloaded|'
+    r'game exited|emergency reclaim|slot-evict|stale|mismatch|refused', re.I)
+
+METRIC_RES = [
+    ("memtrend", re.compile(
+        r'KLBF memory trend \| t=([^|]+) \| RAM process (\d+) MB \| VRAM (\d+) MB \| '
+        r'shared (\d+) MB \| fps ([\d.]+) \| (\S+)')),
+    ("card", re.compile(
+        r'memory housekeeping: card (\d+) MB in use \(([^)]+)\) of (\d+) MB '
+        r'\(high (\d+) MB, low (\d+) MB\)')),
+    ("busy", re.compile(r'the card\'s clock per frame:.*?the card about (\d+)% busy')),
+    ("fps", re.compile(r'(\d+\.\d+) fps,(?:.*?(\d+) draws/frame)?')),
+    ("framegen", re.compile(r'frames rendered and frames shown.*?real=([\d.]+) presented=([\d.]+)')),
+]
+
+
+def classify(line):
+    """Devolve dict de metricas quando a linha e de metrica, senao None."""
+    for name, rx in METRIC_RES:
+        m = rx.search(line)
+        if m:
+            return {"kind": name, "values": [v for v in m.groups() if v is not None]}
+    return None
+
+
+def perf_sample(prev):
+    """Amostra CPU/RAM do victory.exe por Get-Process. Devolve (dict, novo_prev)."""
+    try:
+        out = subprocess.run(
+            ["powershell", "-NoProfile", "-Command",
+             "$p=Get-Process victory -ErrorAction SilentlyContinue | Select-Object -First 1; "
+             "if($p){ '{0} {1} {2}' -f $p.Id, $p.CPU.ToString('F3',[cultureinfo]::InvariantCulture), "
+             "[math]::Round($p.WorkingSet64/1MB) }"],
+            capture_output=True, text=True, errors="replace", timeout=8).stdout.strip()
+        parts = out.split()
+        if len(parts) < 3:
+            return None, prev
+        pid, seconds, ws = int(parts[0]), float(parts[1]), int(parts[2])
+        cpu = None
+        if prev and prev[2] == pid and seconds > prev[0]:
+            elapsed = time.time() - prev[1]
+            cores = os.cpu_count() or 1
+            if elapsed > 0:
+                cpu = round((seconds - prev[0]) / elapsed / cores * 100, 1)
+        return {"cpu_pct": cpu, "ram_proc_mb": ws}, (seconds, time.time(), pid)
+    except Exception:
+        return None, prev
+
+
+def begin_log_session():
+    cfg = logs_config()
+    if not any(cfg.values()):
+        _log_state.update(enabled=False, files={}, offset=0, path="", session="", cpu_prev=None)
+        return None
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    sid = f"{stamp}_{_state.get('mode') or 'session'}"
+    files = {}
+    for kind in LOGKINDS:
+        if not cfg.get(kind):
+            continue
+        d = os.path.join(LOGROOT, kind)
+        os.makedirs(d, exist_ok=True)
+        p = os.path.join(d, f"{sid}.log")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(f"# sessao {sid} | iniciada {datetime.now().isoformat(timespec='seconds')}\n")
+        files[kind] = p
+    _log_state.update(enabled=True, files=files, offset=0, path="", session=sid,
+                      last_sample=0, cpu_prev=None)
+    return sid
+
+
+def write_log(kind, text):
+    p = _log_state["files"].get(kind)
+    if not p:
+        return
+    try:
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(text.rstrip("\r\n") + "\n")
+    except Exception:
+        pass
+
+
+def log_collector():
+    """Thread: acompanha o run log e distribui linhas pelos arquivos ativados."""
+    while _log_state["enabled"]:
+        time.sleep(1)
+        path = _state.get("log")
+        if not path:
+            with _lock:
+                path = _state.get("log")
+        if not path or not os.path.exists(path):
+            continue
+        if _log_state["path"] != path:
+            _log_state["path"] = path
+            _log_state["offset"] = 0
+        try:
+            with open(path, "rb") as f:
+                f.seek(_log_state["offset"])
+                chunk = f.read()
+                _log_state["offset"] = f.tell()
+        except Exception:
+            continue
+        for raw in chunk.decode("utf-8", "replace").splitlines():
+            line = raw.strip()
+            if not line:
+                continue
+            write_log("general", line)
+            if ERROR_RE.search(line):
+                write_log("errors", line)
+            if EVENT_RE.search(line):
+                write_log("events", line)
+            met = classify(line)
+            if met:
+                write_log("metrics", f"{met['kind']}\t" + "\t".join(met["values"]))
+        # amostra de CPU/RAM a cada 10 s
+        if time.time() - _log_state["last_sample"] >= 10:
+            s, prev = perf_sample(_log_state["cpu_prev"])
+            _log_state["cpu_prev"] = prev
+            _log_state["last_sample"] = time.time()
+            if s:
+                write_log("metrics", "proc\tcpu_pct={cpu_pct}\tram_proc_mb={ram_proc_mb}".format(**s))
+
+
+def log_sessions():
+    out = {}
+    for kind in LOGKINDS:
+        d = os.path.join(LOGROOT, kind)
+        out[kind] = []
+        if os.path.isdir(d):
+            for f in sorted(glob.glob(os.path.join(d, "*.log")), key=os.path.getmtime, reverse=True):
+                out[kind].append({"name": os.path.basename(f), "size": os.path.getsize(f),
+                                  "mtime": os.path.getmtime(f)})
+    return out
+
+
 def hardware():
     def wmic(q, fields):
         try:
@@ -173,6 +339,8 @@ def status():
         return {"running": running, "mode": _state.get("mode") if running else None,
                 "started": _state.get("started"), "log": os.path.basename(log) if log else None,
                 "lines": lines[-45:], "fps": fps[-40:],
+                "session": _state.get("session") or (_log_state.get("session") if _log_state["enabled"] else ""),
+                "logging": {k: k in _log_state["files"] for k in LOGKINDS} if _log_state["enabled"] else {},
                 "exit": p.poll() if p and not running else None,
                 "profile": json.load(open(PROFILE)) if os.path.exists(PROFILE) else {"id":"estavel"}}
 
@@ -213,6 +381,11 @@ def start(mode, opts, preset, fg):
         _state["started"] = time.time()
         _state["cmd"] = " ".join(cmd)
         _state["log"] = None
+    sid = begin_log_session()
+    _state["session"] = sid or ""
+    if sid:
+        write_log("events", f"session\t{sid}\tmode={mode}\toptions={opts}")
+        threading.Thread(target=log_collector, daemon=True).start()
     def find_log():
         for _ in range(60):
             time.sleep(1)
@@ -234,6 +407,9 @@ def stop():
             try: p.wait(4)
             except Exception: p.kill()
     subprocess.run(["taskkill", "/F", "/IM", "victory.exe"], capture_output=True)
+    if _log_state["enabled"]:
+        write_log("events", f"end\t{datetime.now().isoformat(timespec='seconds')}")
+        _log_state["enabled"] = False
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -268,6 +444,24 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/cards": self._json(cards())
         elif path == "/api/options": self._json({"options":OPTIONS,"profiles":PROFILES,"base":BASE,"notes":NOTES})
         elif path == "/api/hardware": self._json(hardware())
+        elif path == "/api/logs-config": self._json(logs_config())
+        elif path == "/api/logs": self._json(log_sessions())
+        elif path == "/api/logs/file":
+            q = parse_qs(urlparse(self.path).query)
+            kind = q.get("kind", [""])[0]
+            name = q.get("name", [""])[0]
+            if kind in LOGKINDS and name and os.path.basename(name) == name:
+                p = os.path.join(LOGROOT, kind, name)
+                if os.path.exists(p):
+                    data = open(p, "rb").read()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/plain; charset=utf-8")
+                    self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+                    self.send_header("Content-Length", str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
+            self._json({"error": "not found"}, 404)
         else: self._json({"error":"not found"}, 404)
 
     def do_POST(self):
@@ -281,6 +475,12 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"ok":True,"firstRun":b.get("mode")=="bench" and not cache_ready()})
         elif path == "/api/stop":
             stop(); self._json({"ok":True})
+        elif path == "/api/logs-config":
+            cfg = logs_config()
+            for k in LOGKINDS:
+                if k in b: cfg[k] = bool(b[k])
+            save_logs_config(cfg)
+            self._json(cfg)
         else: self._json({"error":"not found"},404)
 
     def log_message(self, *a):
