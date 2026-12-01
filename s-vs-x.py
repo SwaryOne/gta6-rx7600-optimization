@@ -2,7 +2,9 @@
 import subprocess, os, glob, json, time, urllib.request
 
 BASE = "http://127.0.0.1:8765"
-CARDS = r"C:\Users\Swary\Downloads\GTA 6\KLBF-Lab-win64\bench-results"
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CARDS = os.path.join(ROOT, "KLBF-Lab-win64", "bench-results")
+OUT = os.path.join(ROOT, "s-vs-x.json")
 OPTS = ("KLBF_TEXTURE_SHARE=40 KLBF_FAST_RECORD=1 KLBF_TEXTURE_HASH_EVERY=16 "
         "KLBF_RECLAIM_EARLY=1 VICTORY_ASK_EARLY=1")
 
@@ -63,6 +65,5 @@ for label, is_s in [("S-series-s", True), ("X-series-x", False)]:
     kill()
     time.sleep(3)
 
-json.dump(results, open(r"C:\Users\Swary\Downloads\gta6-rx7600-optimization-main\s-vs-x.json",
-                        "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+json.dump(results, open(OUT, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 print("\nDONE", flush=True)

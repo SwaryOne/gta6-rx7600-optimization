@@ -10,3 +10,10 @@ _klbf-extract/
 GTA6.Xbox.*/
 logs/
 log-config.json
+launcher-settings.json
+# estado e saidas das baterias locais (nao fazem parte do launcher)
+auto-state.json
+best-config.json
+battery-results.json
+s-vs-x.json
+optimize-report.md
